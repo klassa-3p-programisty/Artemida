@@ -89,6 +89,13 @@ enum GroupFormationMode {
   TEACHER
 }
 
+enum SubmissionStatus {
+  PENDING
+  IN_REVIEW
+  REVIEWED
+  RETURNED
+}
+
 enum GradeValue {
   G1      @map("1")
   G1_PLUS @map("1+")
@@ -229,7 +236,6 @@ model Assignment {
   status              AssignmentStatus       @default(DRAFT)
   teacherAssignment   TeacherAssignment      @relation(fields: [teacherAssignmentId], references: [id], onDelete: Restrict)
   createdAt           DateTime               @default(now())
-  updateAt            DateTime               @updatedAt
   attachment          AssignmentAttachment[]
   notes               AssignmentNote[]
   gradingMode         GradingMode            @default(INDIVIDUAL)
@@ -337,6 +343,7 @@ model SubmissionVersion {
 
   version     Int
   content     String?
+  status SubmissionStatus @default(PENDING)
   submittedAt DateTime         @default(now())
   files       SubmissionFile[]
   grades      Grade[]

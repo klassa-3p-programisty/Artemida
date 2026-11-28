@@ -67,9 +67,10 @@ async function bootstrap() {
 
   const options = new DocumentBuilder()
     .setTitle('Artemida API documentation')
-    .setDescription('The Artemida core backend documentation example')
+    .setDescription('Artemida API. Sign in with POST /auth/login. Protected endpoints use the session cookie connect.sid.')
     .setVersion('0.1')
     .addTag('backend')
+    .addCookieAuth('connect.sid', { type: 'apiKey', in: 'cookie', description: 'Session cookie returned by POST /auth/login.' }, 'sessionCookie')
     .build();
     
   const document = SwaggerModule.createDocument(app, options);
