@@ -1,55 +1,67 @@
 import { API } from "../../../shared/api/api";
 import { env } from "../../../shared/api/env";
 
+async function readResponse(res) {
+    let body = null;
+
+    try {
+        body = await res.json();
+    } catch {
+    }
+
+    if (!res.ok) {
+        const error = new Error(
+            body?.message || `Request failed: ${res.status}`
+        );
+        error.status = res.status;
+        throw error;
+    }
+
+    if (body?.success === false) {
+        const error = new Error(body.message || "API request failed");
+        error.status = res.status;
+        throw error;
+    }
+
+    return body?.data ?? body;
+}
+
 export const AuthApi = {
+    async me() {
+        const res = await fetch(`${env.API_URL}${API.auth.me}`, {
+            credentials: "include",
+        });
 
-async me() {
-    
-    const res = await fetch(`${env.API_URL}${API.auth.me}`, {
-      credentials: "include",
-    });
-
-    if (res.status === 400) {
-        return null;
-    }
-
-    if (!res.ok) {
-        throw new Error("Error of session");
-    }
-
-    return res.json();
-},
-
-async login(login , password) {
-
-    const res = await fetch(`${env.API_URL}${API.auth.login}`, {
-    method: "POST",   
-    credentials: "include",
-    headers: {
-    "Content-Type": "application/json",
-    },
-
-    body: JSON.stringify ({login , password}),    
-    });
-
-    if (!res.ok) {
-        const err = new Error("incorrect login or password");
-        err.status = res.status;
-        throw err;
+        if (res.status === 401) {
+            return null;
         }
 
-    return res.json();
+        return readResponse(res);
     },
 
-async logout(){
+    async login(login, password) {
+        const res = await fetch(`${env.API_URL}${API.auth.login}`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ login, password }),
+        });
 
-    const res = await fetch(`${env.API_URL}${API.auth.logout}`, {
-    method: "POST",
-    credentials: "include"
-    });
+        return readResponse(res);
+    },
 
-if (!res.ok) {
-    throw new Error("error of logout")
-}
-}
-}
+    async logout() {
+        const res = await fetch(`${env.API_URL}${API.auth.logout}`, {
+            method: "POST",
+            credentials: "include",
+        });
+
+        if (res.status === 401) {
+            return;
+        }
+
+        await readResponse(res);
+    },
+};
