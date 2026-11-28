@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { AuthGuard } from './guards/auth.guard.js';
+import { PasswordRecoveryDto } from './dto/password-recovery.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -25,6 +26,11 @@ export class AuthController {
       role: user.role,
       mustChangePassword: user.mustChangePassword,
     };
+  }
+
+  @Post('password-recovery')
+  async passwordRecovery(@Body() recoveryDto: PasswordRecoveryDto) {
+    return await this.authService.requestPasswordRecovery(recoveryDto);
   }
 
   @Post('logout')

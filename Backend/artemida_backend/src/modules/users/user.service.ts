@@ -95,7 +95,7 @@ export class UserService{
         }
 
         const chars =
-            'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+            'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*_';
 
         const letters = Array.from(word);
         const password: string[] = [];
