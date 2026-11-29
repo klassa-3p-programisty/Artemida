@@ -65,7 +65,7 @@ export class DashboardService{
             });
 
             const unreadNotifications = await tx.notification.findMany({
-                where: {userId: user.id, isRead: false},
+                where: {userId: user.id, isRead: false, deletedAt: null},
                 orderBy: {
                     createdAt: 'desc'
                 },
@@ -206,7 +206,7 @@ export class DashboardService{
             }));
 
             const unreadNotification = await tx.notification.findMany({
-                where: {userId: user.id, isRead: false},
+                where: {userId: user.id, isRead: false, deletedAt: null},
                 orderBy: {
                     createdAt: 'desc'
                 },
