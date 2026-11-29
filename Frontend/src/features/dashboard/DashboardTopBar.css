@@ -1,0 +1,47 @@
+/* Match the height and border of the green desktop header. */
+.dashboard-topbar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 8px clamp(16px, 3vw, 28px);
+  border-bottom: 1px solid #e1e6d0;
+  background: #fff;
+  color: #1f2614;
+  font-family: Inter, Arial, sans-serif;
+}
+
+/* Keep the book icon and app name together on small screens. */
+.dashboard-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: 0.2px;
+}
+
+.dashboard-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #556b2f;
+  color: #fff;
+}
+
+/* Use the light green avatar from the reference frame. */
+.dashboard-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e6ebd3;
+  color: #4a5e26;
+  font-size: 13px;
+}

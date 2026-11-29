@@ -1,0 +1,81 @@
+{
+    "dashboardSession": {
+    "loading": "Sprawdzanie sesji…",
+    "signedOut": "Zaloguj się, aby otworzyć panel.",
+    "error": "Nie udało się sprawdzić sesji. Odśwież stronę, aby spróbować ponownie.",
+    "passwordChangeRequired": "Zmień hasło, aby otworzyć panel.",
+    "unsupportedRole": "Dla Twojej roli nie ma dostępnego panelu."
+  },
+
+  "dashboard": {
+    "appName": "ARTEMIDA",
+    "navigationLabel": "Nawigacja panelu",
+    "studentTitle": "Panel ucznia",
+    "studentGreeting": "Dzień dobry, {name}!",
+    "teacherTitle": "Panel nauczyciela",
+    "adminTitle": "Panel administratora",
+    "recoveryRequests": {
+      "title": "Prośby o odzyskanie dostępu",
+      "loading": "Ładowanie próśb o odzyskanie dostępu…",
+      "error": "Nie udało się wczytać próśb o odzyskanie dostępu.",
+      "empty": "Brak oczekujących próśb o odzyskanie dostępu."
+    },
+    "adminNotifications": {
+      "eventEntry": "{action} · {actor} · {date}",
+      "unknownActor": "Brak danych o wykonawcy",
+      "actions": {
+        "CREATE": "Utworzenie",
+        "UPDATE": "Aktualizacja",
+        "DELETE": "Usunięcie"
+      },
+      "otherAction": "Zdarzenie ({code})",
+      "title": "Powiadomienia administracyjne",
+      "loading": "Ładowanie powiadomień administracyjnych…",
+      "error": "Nie udało się wczytać powiadomień administracyjnych.",
+      "empty": "Brak powiadomień administracyjnych."
+    },
+    "submissionsToReview": {
+      "title": "Prace do sprawdzenia",
+      "loading": "Ładowanie prac do sprawdzenia…",
+      "error": "Nie udało się wczytać prac do sprawdzenia.",
+      "empty": "Wszystkie przesłane prace zostały sprawdzone."
+    },
+    "statCaptions": {
+      "newAssignments": "Ostatnio dodane",
+      "unreadMessages": "W Twojej skrzynce",
+      "dueThisWeek": "Do oddania w tym tygodniu"
+    },
+    "dueToday": "Do oddania dzisiaj",
+    "stats": {
+      "title": "Podsumowanie",
+      "newAssignments": "Nowe zadania",
+      "unreadMessages": "Nieprzeczytane wiadomości",
+      "dueThisWeek": "Terminy w tym tygodniu"
+    },
+    "newAssignments": {
+      "title": "Nowe zadania",
+      "loading": "Ładowanie nowych zadań…",
+      "error": "Nie udało się wczytać nowych zadań.",
+      "empty": "Nie masz nowych zadań."
+    },
+    "unreadMessages": {
+      "unavailable": "Dane o wiadomościach są niedostępne.",
+      "title": "Nieprzeczytane wiadomości",
+      "loading": "Ładowanie wiadomości…",
+      "error": "Nie udało się wczytać wiadomości.",
+      "empty": "Wszystkie wiadomości zostały przeczytane."
+    },
+    "notifications": {
+      "title": "Nieprzeczytane powiadomienia",
+      "loading": "Ładowanie powiadomień…",
+      "error": "Nie udało się wczytać powiadomień.",
+      "empty": "Nie masz nieprzeczytanych powiadomień."
+    },
+    "upcomingDeadlines": {
+      "title": "Najbliższe terminy",
+      "loading": "Ładowanie terminów…",
+      "error": "Nie udało się wczytać terminów.",
+      "empty": "Nie masz nadchodzących terminów."
+    }
+  }
+}

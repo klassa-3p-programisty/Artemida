@@ -1,0 +1,76 @@
+.upcoming-deadlines {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #e1e6d0;
+  border-radius: 16px;
+  background: #fff;
+  color: #1f2614;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+
+/* Match the heading of the upcoming tasks card in the desktop design. */
+.upcoming-deadlines h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 26px;
+}
+
+.upcoming-deadlines ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upcoming-deadlines li {
+  display: grid;
+  gap: 4px;
+  padding-block: 12px;
+}
+
+.upcoming-deadlines li + li {
+  border-top: 1px solid #e1e6d0;
+}
+
+.upcoming-deadlines li p {
+  margin: 0;
+  color: #49533b;
+  font-size: 0.875rem;
+}
+
+.upcoming-deadlines time {
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #f3f5ea;
+  color: #435627;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.upcoming-deadlines > p {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f3f5ea;
+}
+
+.upcoming-deadlines > p[role='alert'] {
+  background: #f1e2e0;
+  color: #702e28;
+}
+
+@container (min-width: 30rem) {
+  .upcoming-deadlines li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+
+  .upcoming-deadlines time {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+}
