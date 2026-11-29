@@ -6,9 +6,10 @@ import { HealthModule } from './health/health.module.js';
 import { UserModule } from './modules/users/user.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({isGlobal: true}), HealthModule, UserModule, AuthModule, DashboardModule],
+  imports: [ConfigModule.forRoot({isGlobal: true}), HealthModule, UserModule, AuthModule, DashboardModule, NotificationsModule],
   controllers: [AppController],
   providers: [AppService],
 })
