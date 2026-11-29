@@ -6,9 +6,12 @@ import { useAuthErrors } from "../shared/hooks/useAuthErrors";
 import { useNavigate } from "react-router";
 import { PAGES } from "../app/routes/pages";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 function FirstLoginPage() {
   const navigate = useNavigate();
+  
+  const queryClient = useQueryClient();
 
   const [isPending, setIsPending] = useState(false);
 
@@ -39,11 +42,13 @@ function FirstLoginPage() {
 
     setIsPending(true);
 
-    try {
-      // Here you need to call the password change API.
-      // Send currentPassword and newPassword to the backend.
+        try {
+      // Здесь должен быть запрос на смену пароля с currentPassword и newPassword.
 
-      // After a successful password change:
+      await queryClient.invalidateQueries({
+        queryKey: ["auth", "me"],
+      });
+
       navigate(PAGES.dashboard);
     } catch (error) {
       if (!error.status) {
