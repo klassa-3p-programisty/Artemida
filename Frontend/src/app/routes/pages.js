@@ -1,5 +1,6 @@
 export const PAGES = {
-    login: "/login"
-}
+  login: "/login",
+  profile: "/profile",
+};
 
 Object.freeze(PAGES);
