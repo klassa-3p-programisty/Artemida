@@ -4,7 +4,8 @@ import type { Request, Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { AuthGuard } from './guards/auth.guard.js';
-import { AuthSessionDataDto } from './dto/auth.swagger.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { PasswordChangeGuard } from './guards/password.change.guard.js';
 
 @Controller('auth')
 @ApiTags('Authentication')
@@ -95,5 +96,19 @@ export class AuthController {
       role: request.user?.role,
       mustChangePassword: request.user?.mustChangePassword,
     };
+  } 
+
+  @Post('change-password')
+  @UseGuards(PasswordChangeGuard)
+  async changePassword(
+  @Req() request: Request,
+  @Body() dto: ChangePasswordDto,
+  ) {
+  return this.authService.changePassword(
+    request.user!.id,
+    dto.currentPassword,
+    dto.newPassword,
+    dto.confirmPassword,
+  );
   }
 }
