@@ -30,8 +30,11 @@ async function bootstrap() {
   const redisHost = mode === APP_MODE.development ? process.env.REDIS_HOST_NAME_DEV : process.env.REDIS_HOST_NAME_PROD
   const redisPort = Number(process.env.REDIS_PORT)
   if(!redisHost || !redisPort) throw new Error("redis host/port not defined")
+  const redisPassword = process.env.REDIS_PASSWORD
+  if(!redisPassword) throw new Error("redis password not defined")
   const redisClient = createClient({
-    url: `redis://${redisHost}:${redisPort}`
+    socket: { host: redisHost, port: redisPort },
+    password: redisPassword,
   });
   redisClient.on('error', (err) => console.error('Redis Client Error', err));
   await redisClient.connect()
@@ -56,15 +59,18 @@ async function bootstrap() {
   )
 
   app.enableCors({
-    // origin: 'http://localhost:5173',
-    credentials: true,  
+    origin: 'http://localhost:5173',
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   const options = new DocumentBuilder()
     .setTitle('Artemida API documentation')
-    .setDescription('The Artemida core backend documentation example')
+    .setDescription('Artemida API. Sign in with POST /auth/login. Protected endpoints use the session cookie connect.sid.')
     .setVersion('0.1')
     .addTag('backend')
+    .addCookieAuth('connect.sid', { type: 'apiKey', in: 'cookie', description: 'Session cookie returned by POST /auth/login.' }, 'sessionCookie')
     .build();
     
   const document = SwaggerModule.createDocument(app, options);
