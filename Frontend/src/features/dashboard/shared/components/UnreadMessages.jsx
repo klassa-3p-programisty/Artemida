@@ -1,5 +1,5 @@
-import { messages } from '../../i18n'
-import './DashboardList.css'
+import { messages } from '../../../../i18n'
+import '../styles/DashboardList.css'
 
 // The parent supplies a preview of unread messages for the current user.
 export function UnreadMessages({ status, items = [] }) {

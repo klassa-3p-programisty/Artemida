@@ -1,4 +1,4 @@
-import { locale, messages } from '../../i18n'
+import { locale, messages } from '../../../../i18n'
 
 const timeZone = 'Europe/Warsaw'
 

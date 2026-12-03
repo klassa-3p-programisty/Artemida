@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { locale, messages } from '../../i18n'
+import { locale, messages } from '../../../../i18n'
 import { AdminDashboard } from './AdminDashboard'
+import { getDashboard } from '../../api/getDashboard'
 
-const apiUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 // Display audit timestamps in the school time zone.
 const eventDateFormatter = new Intl.DateTimeFormat(locale, {
@@ -46,21 +46,10 @@ export function AdminDashboardContainer() {
 
     async function loadDashboard() {
       try {
-        const response = await fetch(`${apiUrl}/dashboard`, {
-          credentials: 'include',
-          signal: controller.signal,
-        })
-
-        if (!response.ok) {
-          throw new Error(`Dashboard request failed (HTTP ${response.status})`)
-        }
-
-        const payload = await response.json()
-        const data = payload.data
+        const data = await getDashboard({ signal: controller.signal })
 
         // An empty array is a valid result for either card.
         if (
-          payload.success !== true ||
           !Array.isArray(data?.pendingRecoveryRequests) ||
           !Array.isArray(data?.recentEvents)
         ) {

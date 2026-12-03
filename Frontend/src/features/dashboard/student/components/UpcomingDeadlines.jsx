@@ -1,5 +1,5 @@
-import { locale, messages } from '../../i18n'
-import './UpcomingDeadlines.css'
+import { locale, messages } from '../../../../i18n'
+import '../styles/UpcomingDeadlines.css'
 
 const deadlineFormatter = new Intl.DateTimeFormat(locale, {
   day: 'numeric',

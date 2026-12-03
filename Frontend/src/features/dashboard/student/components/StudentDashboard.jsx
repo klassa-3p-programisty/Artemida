@@ -1,12 +1,12 @@
-import { locale, messages } from '../../i18n'
+import { locale, messages } from '../../../../i18n'
 import { StatCard } from './StatCard'
 import { NewAssignments } from './NewAssignments'
 import { UpcomingDeadlines } from './UpcomingDeadlines'
-import { UnreadMessages } from './UnreadMessages'
-import { DashboardNotifications } from './DashboardNotifications'
+import { UnreadMessages } from '../../shared/components/UnreadMessages'
+import { DashboardNotifications } from '../../shared/components/DashboardNotifications'
 import { DueTodayBanner } from './DueTodayBanner'
-import './DashboardStats.css'
-import './DashboardLayout.css'
+import '../styles/DashboardStats.css'
+import '../../shared/styles/DashboardLayout.css'
 
 
 // Display the school date using the current interface language.

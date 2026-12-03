@@ -1,5 +1,5 @@
-import { messages } from '../../i18n'
-import './DashboardList.css'
+import { messages } from '../../../../i18n'
+import '../../shared/styles/DashboardList.css'
 
 // Each item represents one student's submission for review.
 export function SubmissionsToReview({ status, items = [] }) {

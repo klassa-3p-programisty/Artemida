@@ -1,7 +1,7 @@
-import { messages } from '../../i18n'
-import { DashboardNotifications } from './DashboardNotifications'
-import './DashboardLayout.css'
-import './DashboardList.css'
+import { messages } from '../../../../i18n'
+import { DashboardNotifications } from '../../shared/components/DashboardNotifications'
+import '../../shared/styles/DashboardLayout.css'
+import '../../shared/styles/DashboardList.css'
 
 // Show each pending request as a separate entry in the admin queue.
 function RecoveryRequests({ status, items = [] }) {

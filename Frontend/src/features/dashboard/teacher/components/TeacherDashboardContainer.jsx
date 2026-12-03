@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { TeacherDashboard } from './TeacherDashboard'
+import { getDashboard } from '../../api/getDashboard'
 
-const apiUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 // Keep the loading state distinct from a successfully loaded empty queue.
 const initialState = {
@@ -19,20 +19,9 @@ export function TeacherDashboardContainer() {
     // Load pending submission versions and unread notifications for this teacher.
     async function loadDashboard() {
       try {
-        const response = await fetch(`${apiUrl}/dashboard`, {
-          credentials: 'include',
-          signal: controller.signal,
-        })
-
-        if (!response.ok) {
-          throw new Error(`Dashboard request failed (HTTP ${response.status})`)
-        }
-
-        const payload = await response.json()
-        const data = payload.data
+        const data = await getDashboard({ signal: controller.signal })
 
         if (
-          payload.success !== true ||
           !Array.isArray(data?.waitingSubmissions) ||
           !Array.isArray(data?.unreadNotification)
         ) {

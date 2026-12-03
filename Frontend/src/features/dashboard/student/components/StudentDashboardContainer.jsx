@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { StudentDashboard } from './StudentDashboard'
+import { getDashboard } from '../../api/getDashboard'
 
-const apiUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 // Keep all three cards empty while the first dashboard request is loading.
 const initialLists = {
@@ -20,21 +20,10 @@ export function StudentDashboardContainer({ firstName }) {
 
     async function loadDashboard() {
       try {
-        const response = await fetch(`${apiUrl}/dashboard`, {
-          credentials: 'include',
-          signal: controller.signal,
-        })
-
-        if (!response.ok) {
-          throw new Error(`Dashboard request failed (HTTP ${response.status})`)
-        }
-
-        const payload = await response.json()
-        const data = payload.data
+        const data = await getDashboard({ signal: controller.signal })
 
         // The backend uses "newAssigments" and "unreadNotification" in its response.
         if (
-          payload.success !== true ||
           !Array.isArray(data?.newAssigments) ||
           !Array.isArray(data?.deadlines) ||
           !Array.isArray(data?.unreadNotification)

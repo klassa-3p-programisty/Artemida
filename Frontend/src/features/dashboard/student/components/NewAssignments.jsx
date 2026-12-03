@@ -1,5 +1,5 @@
-import { messages } from '../../i18n'
-import './DashboardList.css'
+import { messages } from '../../../../i18n'
+import '../../shared/styles/DashboardList.css'
 
 // Keep this section independent so other dashboard sections can stay visible.
 export function NewAssignments({ status, assignments = [] }) {

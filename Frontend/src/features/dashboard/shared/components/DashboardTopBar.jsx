@@ -1,5 +1,5 @@
-import { messages } from '../../i18n'
-import './DashboardTopBar.css'
+import { messages } from '../../../../i18n'
+import '../styles/DashboardTopBar.css'
 
 // Use the first letter of the given name and surname for the profile avatar.
 export function DashboardTopBar({ user }) {

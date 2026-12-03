@@ -1,5 +1,5 @@
-import { messages } from '../../i18n'
-import './DashboardSidebar.css'
+import { messages } from '../../../../i18n'
+import '../styles/DashboardSidebar.css'
 
 // Each target matches an existing heading ID in the corresponding dashboard.
 const sectionsByRole = {

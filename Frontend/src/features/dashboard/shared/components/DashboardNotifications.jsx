@@ -1,5 +1,5 @@
-import { messages } from '../../i18n'
-import './DashboardNotifications.css'
+import { messages } from '../../../../i18n'
+import '../styles/DashboardNotifications.css'
 
 // The parent supplies unread notifications for the current user.
 // Use the standard inbox labels unless the parent supplies its own translations.

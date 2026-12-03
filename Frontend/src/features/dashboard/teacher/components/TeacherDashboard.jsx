@@ -1,8 +1,8 @@
-import { messages } from '../../i18n'
+import { messages } from '../../../../i18n'
 import { SubmissionsToReview } from './SubmissionsToReview'
-import { UnreadMessages } from './UnreadMessages'
-import { DashboardNotifications } from './DashboardNotifications'
-import './DashboardLayout.css'
+import { UnreadMessages } from '../../shared/components/UnreadMessages'
+import { DashboardNotifications } from '../../shared/components/DashboardNotifications'
+import '../../shared/styles/DashboardLayout.css'
 
 // Keep each section independent so a failed request affects only its own card.
 export function TeacherDashboard({ submissions, unreadMessages, notifications }) {
