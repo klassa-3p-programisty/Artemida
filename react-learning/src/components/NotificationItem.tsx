@@ -1,38 +1,86 @@
-import type { Notification } from "../types/notification";
+import type {
+    Notification,
+    NotificationType
+} from "../types/notification";
+
 import "./NotificationItem.css";
 
 interface NotificationItemProps {
     notification: Notification;
+    onRead: (id: number) => void;
 }
 
+const notificationConfig: Record<
+    NotificationType,
+    { label: string; icon: string }
+> = {
+    task: {
+        label: "New task",
+        icon: "📋"
+    },
+    review: {
+        label: "Review",
+        icon: "✅"
+    },
+    chat: {
+        label: "Chat",
+        icon: "💬"
+    },
+    deadline: {
+        label: "Deadline",
+        icon: "⏰"
+    },
+    note: {
+        label: "Note",
+        icon: "📝"
+    },
+    admin: {
+        label: "Administration",
+        icon: "🛡️"
+    }
+};
+
 function NotificationItem({
-    notification
+    notification,
+    onRead
 }: NotificationItemProps) {
+
+    const config = notificationConfig[notification.type];
+
     return (
-        <div
-            className={`notification-item ${
-                notification.isRead ? "read" : "unread"
-            }`}
+        <button
+            type="button"
+            className={`notification-item
+                notification-${notification.type}
+                ${notification.isRead ? "read" : "unread"}`}
+            onClick={() => onRead(notification.id)}
         >
-            <div className="notification-header">
 
-                <h3>{notification.type}</h3>
+            <span className="notification-icon" aria-hidden="true">
+                {config.icon}
+            </span>
 
-                <span className="notification-status">
-                    {notification.isRead ? "Read" : "Unread"}
+            <span className="notification-content">
+
+                <strong className="notification-title">
+                    {config.label}
+                </strong>
+
+                <span className="notification-text">
+                    {notification.text}
                 </span>
 
-            </div>
+                <time className="notification-date">
+                    {notification.date}
+                </time>
 
-            <p className="notification-text">
-                {notification.text}
-            </p>
+            </span>
 
-            <time className="notification-date">
-                {notification.date}
-            </time>
+            <span className="notification-status">
+                {notification.isRead ? "Read" : "Unread"}
+            </span>
 
-        </div>
+        </button>
     );
 }
 

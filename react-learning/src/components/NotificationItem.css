@@ -1,8 +1,23 @@
 .notification-item {
+    --notification-color: #64748b;
+
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
     padding: 20px;
     border: 1px solid #e2e8f0;
+    border-left: 4px solid var(--notification-color);
     border-radius: 12px;
-    margin-bottom: 12px;
+    background-color: #ffffff;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.notification-item:hover {
+    border-color: var(--notification-color);
 }
 
 .notification-item.read {
@@ -11,31 +26,42 @@
 
 .notification-item.unread {
     background-color: #eff6ff;
-    border-left: 4px solid #2563eb;
 }
 
-.notification-header {
+.notification-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+    border-radius: 10px;
+    background-color: #f1f5f9;
+    font-size: 24px;
 }
 
-.notification-header h3 {
-    margin: 0;
+.notification-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+}
+
+.notification-title {
     font-size: 18px;
-    color: #1e293b;
+    color: var(--notification-color);
 }
 
 .notification-text {
     font-size: 15px;
     color: #475569;
-    margin: 12px 0;
+    overflow-wrap: anywhere;
 }
 
 .notification-date {
-    color: #64748b;
     font-size: 13px;
+    color: #64748b;
 }
 
 .notification-status {
@@ -44,6 +70,42 @@
     color: #64748b;
 }
 
-.unread .notification-status {
+.notification-item.unread .notification-status {
     color: #2563eb;
+}
+
+/* Task */
+
+.notification-task {
+    --notification-color: #2563eb;
+}
+
+/* Review */
+
+.notification-review {
+    --notification-color: #16a34a;
+}
+
+/* Chat */
+
+.notification-chat {
+    --notification-color: #9333ea;
+}
+
+/* Deadline */
+
+.notification-deadline {
+    --notification-color: #dc2626;
+}
+
+/* Note */
+
+.notification-note {
+    --notification-color: #d97706;
+}
+
+/* Admin */
+
+.notification-admin {
+    --notification-color: #64748b;
 }
