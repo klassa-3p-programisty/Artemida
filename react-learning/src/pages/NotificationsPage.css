@@ -1,0 +1,22 @@
+.notification-loading {
+    padding: 30px;
+    text-align: center;
+    color: #64748b;
+}
+
+.notification-error {
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #fee2e2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+}
+
+.notification-empty {
+    padding: 40px;
+    text-align: center;
+    color: #64748b;
+    background-color: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+}
