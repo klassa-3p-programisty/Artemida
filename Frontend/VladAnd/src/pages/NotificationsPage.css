@@ -1,0 +1,56 @@
+.notifications-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.notifications-page h1 {
+    font-size: 32px;
+    color: #0f172a;
+    margin-bottom: 20px;
+}
+
+.notifications-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.notifications-header p {
+    color: #64748b;
+    font-size: 15px;
+}
+
+.notifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mark-all-button {
+    padding: 10px 16px;
+    background-color: white;
+    color: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.mark-all-button:hover {
+    background-color: #eff6ff;
+}
+
+.mark-all-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+@media (max-width: 600px) {
+    .notifications-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
