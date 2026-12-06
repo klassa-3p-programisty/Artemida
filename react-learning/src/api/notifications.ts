@@ -5,7 +5,9 @@ import type {
     BackendNotificationType,
     ApiResponse
 } from "../types/notification";
-
+import {
+    getAllowedNotificationLink
+} from "../utils/notificationLinks";
 const API_URL = "http://localhost:3000";
 
 const notificationTypeMap: Record<
@@ -24,10 +26,14 @@ const notificationTypeMap: Record<
 function mapNotification(
     notification: BackendNotification
 ): Notification {
+
+    const type =
+        notificationTypeMap[notification.type];
+
     return {
         id: notification.id,
 
-        type: notificationTypeMap[notification.type],
+        type,
 
         title: notification.title,
 
@@ -37,7 +43,12 @@ function mapNotification(
             notification.createdAt
         ).toLocaleString("pl-PL"),
 
-        isRead: notification.isRead
+        isRead: notification.isRead,
+
+        link: getAllowedNotificationLink(
+            type,
+            notification.link
+        )
     };
 }
 

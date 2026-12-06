@@ -1,3 +1,32 @@
+
+
+export interface Notification {
+    id: number;
+    type: NotificationType;
+    title: string;
+    text: string;
+    date: string;
+    isRead: boolean;
+}
+
+export interface BackendNotification {
+    id: number;
+    userId: number;
+    type: BackendNotificationType;
+    title: string;
+    content: string;
+    isRead: boolean;
+    readAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+    deletedAt: string | null;
+}
+
+export interface ApiResponse<T> {
+    success: boolean;
+    data: T;
+    message: string;
+}
 export type NotificationType =
     | "task"
     | "review"
@@ -22,6 +51,7 @@ export interface Notification {
     text: string;
     date: string;
     isRead: boolean;
+    link?: string | null;
 }
 
 export interface BackendNotification {
@@ -35,6 +65,8 @@ export interface BackendNotification {
     createdAt: string;
     updatedAt: string;
     deletedAt: string | null;
+
+    link?: string | null;
 }
 
 export interface ApiResponse<T> {
