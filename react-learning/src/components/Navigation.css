@@ -1,0 +1,25 @@
+.notification-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.notification-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 22px;
+    height: 22px;
+
+    padding: 0 6px;
+    border-radius: 999px;
+
+    background-color: #dc2626;
+    color: #ffffff;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    box-sizing: border-box;
+}
