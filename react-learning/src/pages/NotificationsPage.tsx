@@ -13,102 +13,168 @@ function NotificationsPage() {
         isUpdating,
         error,
         updateError,
+        reloadNotifications,
         markAsRead,
         markAllAsRead
     } = useNotifications();
 
-    if (isLoading) {
-
-        return (
-            <main className="notifications-page">
-
-                <h1>Notifications</h1>
-
-                <p className="notification-loading">
-                    Loading notifications...
-                </p>
-
-            </main>
-        );
-    }
-
-    if (error) {
-
-        return (
-            <main className="notifications-page">
-
-                <h1>Notifications</h1>
-
-                <p
-                    className="notification-error"
-                    role="alert"
-                >
-                    {error}
-                </p>
-
-            </main>
-        );
-    }
-
     return (
 
-        <main className="notifications-page">
+        <main
+            className="notifications-page"
+            aria-busy={isLoading}
+        >
 
             <h1>Notifications</h1>
 
-            <div className="notifications-header">
+            {/* Loading state */}
 
-                <p>
-                    {unreadCount} unread notifications
-                </p>
+            {isLoading ? (
 
-                <button
-                    className="mark-all-button"
-                    onClick={markAllAsRead}
-                    disabled={
-                        unreadCount === 0 || isUpdating
-                    }
+                <section
+                    className="notifications-loading"
+                    role="status"
+                    data-testid="notifications-loading"
                 >
-                    Mark all as read
-                </button>
 
-            </div>
+                    <p>Loading notifications...</p>
 
-            {isUpdating && (
-                <p role="status">
-                    Updating notifications...
-                </p>
-            )}
+                    {[1, 2, 3].map(item => (
 
-            {updateError && (
-                <p
-                    className="notification-error"
-                    role="alert"
+                        <div
+                            key={item}
+                            className="notification-skeleton"
+                            aria-hidden="true"
+                        >
+
+                            <div className="skeleton-icon" />
+
+                            <div className="skeleton-content">
+
+                                <div className="skeleton-title" />
+
+                                <div className="skeleton-text" />
+
+                                <div className="skeleton-date" />
+
+                            </div>
+
+                        </div>
+
+                    ))}
+
+                </section>
+
+            ) : error ? (
+
+                /* Error state */
+
+                <section
+                    className="notifications-error"
+                    data-testid="notifications-error"
                 >
-                    {updateError}
-                </p>
-            )}
 
-            <div className="notifications-list">
+                    <h2>Failed to load notifications</h2>
 
-                {notifications.length === 0 && (
-                    <p className="notification-empty">
-                        No notifications
+                    <p role="alert">{error}</p>
+
+                    <button
+                        type="button"
+                        className="retry-button"
+                        onClick={reloadNotifications}
+                    >
+                        Try again
+                    </button>
+
+                </section>
+
+            ) : notifications.length === 0 ? (
+
+                /* Empty state */
+
+                <section
+                    className="notifications-empty"
+                    data-testid="notifications-empty"
+                >
+
+                    <span
+                        className="empty-icon"
+                        aria-hidden="true"
+                    >
+                        🔕
+                    </span>
+
+                    <h2>No notifications</h2>
+
+                    <p>
+                        You have no notifications at the moment.
                     </p>
-                )}
 
-                {notifications.map(notification => (
+                </section>
 
-                    <NotificationItem
-                        key={notification.id}
-                        notification={notification}
-                        onRead={markAsRead}
-                        disabled={isUpdating}
-                    />
+            ) : (
 
-                ))}
+                /* Success state */
 
-            </div>
+                <>
+
+                    <div className="notifications-header">
+
+                        <p data-testid="unread-count">
+                            {unreadCount} unread notifications
+                        </p>
+
+                        <button
+                            type="button"
+                            className="mark-all-button"
+                            onClick={markAllAsRead}
+                            disabled={
+                                unreadCount === 0 ||
+                                isUpdating
+                            }
+                        >
+                            Mark all as read
+                        </button>
+
+                    </div>
+
+                    {isUpdating && (
+
+                        <p role="status">
+                            Updating notifications...
+                        </p>
+
+                    )}
+
+                    {updateError && (
+
+                        <p
+                            className="notification-error"
+                            role="alert"
+                        >
+                            {updateError}
+                        </p>
+
+                    )}
+
+                    <div className="notifications-list">
+
+                        {notifications.map(notification => (
+
+                            <NotificationItem
+                                key={notification.id}
+                                notification={notification}
+                                onRead={markAsRead}
+                                disabled={isUpdating}
+                            />
+
+                        ))}
+
+                    </div>
+
+                </>
+
+            )}
 
         </main>
 

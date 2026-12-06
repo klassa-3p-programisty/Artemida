@@ -34,6 +34,7 @@ function Navigation() {
                     {unreadCount > 0 && (
 
                         <span
+                            data-testid="navigation-unread-count"
                             className="notification-badge"
                             aria-label={`${unreadCount} unread notifications`}
                         >

@@ -8,6 +8,9 @@ export interface NotificationsContextType {
     isUpdating: boolean;
     error: string | null;
     updateError: string | null;
+
+    reloadNotifications: () => void;
+
     markAsRead: (id: number) => Promise<void>;
     markAllAsRead: () => Promise<void>;
 }

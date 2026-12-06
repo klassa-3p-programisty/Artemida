@@ -20,3 +20,141 @@
     border: 1px dashed #cbd5e1;
     border-radius: 12px;
 }
+/* Loading state */
+
+.notifications-loading {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.notification-skeleton {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #ffffff;
+}
+
+.skeleton-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+.skeleton-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.skeleton-title {
+    width: 40%;
+    height: 18px;
+}
+
+.skeleton-text {
+    width: 85%;
+    height: 14px;
+}
+
+.skeleton-date {
+    width: 25%;
+    height: 12px;
+}
+
+.skeleton-icon,
+.skeleton-title,
+.skeleton-text,
+.skeleton-date {
+    background-color: #e2e8f0;
+    border-radius: 6px;
+    animation: skeleton-pulse 1.5s infinite;
+}
+
+@keyframes skeleton-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-icon,
+    .skeleton-title,
+    .skeleton-text,
+    .skeleton-date {
+        animation: none;
+    }
+}
+
+/* Empty state */
+
+.notifications-empty {
+    padding: 60px 20px;
+    text-align: center;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    background-color: #f8fafc;
+}
+
+.empty-icon {
+    font-size: 48px;
+}
+
+.notifications-empty h2 {
+    color: #1e293b;
+    font-size: 22px;
+}
+
+.notifications-empty p {
+    color: #64748b;
+}
+
+/* Error state */
+
+.notifications-error {
+    padding: 30px;
+    text-align: center;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+}
+
+.notifications-error h2 {
+    color: #b91c1c;
+    font-size: 20px;
+}
+
+.notifications-error p {
+    color: #991b1b;
+}
+
+.retry-button {
+    padding: 10px 20px;
+    border: 1px solid #dc2626;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #b91c1c;
+    cursor: pointer;
+}
+
+.retry-button:hover {
+    background-color: #fee2e2;
+}
+
+/* Update error */
+
+.notification-error {
+    padding: 15px;
+    color: #b91c1c;
+    background-color: #fee2e2;
+    border-radius: 8px;
+}

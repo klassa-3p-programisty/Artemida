@@ -80,14 +80,12 @@ function NotificationItem({
         );
 
     return (
-        <article
-            className={`notification-item
-                notification-${notification.type}
-                ${notification.isRead
-                    ? "read"
-                    : "unread"
-                }`}
-        >
+       <article
+    data-testid={`notification-${notification.id}`}
+    className={`notification-item
+        notification-${notification.type}
+        ${notification.isRead ? "read" : "unread"}`}
+>
 
             <div className="notification-main">
 

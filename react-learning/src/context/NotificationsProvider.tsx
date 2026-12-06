@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { NotificationsContext } from "./NotificationsContext";
@@ -33,6 +33,11 @@ function NotificationsProvider({
 
     const [updateError, setUpdateError] =
         useState<string | null>(null);
+
+    const [reloadKey, setReloadKey] =
+        useState<number>(0);
+
+    const updatingRef = useRef(false);
 
     // GET /notifications
 
@@ -76,9 +81,24 @@ function NotificationsProvider({
 
         return () => controller.abort();
 
-    }, []);
+    }, [reloadKey]);
 
-    // Общий счётчик непрочитанных
+    // Повторная загрузка
+
+    function reloadNotifications() {
+
+        if (isLoading || updatingRef.current) {
+            return;
+        }
+
+        setIsLoading(true);
+        setError(null);
+        setUpdateError(null);
+
+        setReloadKey(previous => previous + 1);
+    }
+
+    // Счётчик непрочитанных
 
     const unreadCount = notifications.filter(
         notification => !notification.isRead
@@ -88,7 +108,7 @@ function NotificationsProvider({
 
     async function markAsRead(id: number) {
 
-        if (isUpdating) {
+        if (isLoading || error || updatingRef.current) {
             return;
         }
 
@@ -101,6 +121,8 @@ function NotificationsProvider({
         }
 
         try {
+
+            updatingRef.current = true;
 
             setIsUpdating(true);
             setUpdateError(null);
@@ -128,6 +150,7 @@ function NotificationsProvider({
 
         } finally {
 
+            updatingRef.current = false;
             setIsUpdating(false);
 
         }
@@ -137,11 +160,18 @@ function NotificationsProvider({
 
     async function markAllAsRead() {
 
-        if (isUpdating || unreadCount === 0) {
+        if (
+            isLoading ||
+            error ||
+            updatingRef.current ||
+            unreadCount === 0
+        ) {
             return;
         }
 
         try {
+
+            updatingRef.current = true;
 
             setIsUpdating(true);
             setUpdateError(null);
@@ -165,6 +195,7 @@ function NotificationsProvider({
 
         } finally {
 
+            updatingRef.current = false;
             setIsUpdating(false);
 
         }
@@ -179,6 +210,7 @@ function NotificationsProvider({
                 isUpdating,
                 error,
                 updateError,
+                reloadNotifications,
                 markAsRead,
                 markAllAsRead
             }}
