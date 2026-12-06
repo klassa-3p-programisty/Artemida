@@ -8,8 +8,8 @@ import "./NotificationItem.css";
 interface NotificationItemProps {
     notification: Notification;
     onRead: (id: number) => void;
+    disabled?: boolean;
 }
-
 const notificationConfig: Record<
     NotificationType,
     { label: string; icon: string }
@@ -42,19 +42,21 @@ const notificationConfig: Record<
 
 function NotificationItem({
     notification,
-    onRead
+    onRead,
+    disabled = false
 }: NotificationItemProps) {
 
     const config = notificationConfig[notification.type];
 
     return (
         <button
-            type="button"
-            className={`notification-item
-                notification-${notification.type}
-                ${notification.isRead ? "read" : "unread"}`}
-            onClick={() => onRead(notification.id)}
-        >
+    type="button"
+    className={`notification-item
+        notification-${notification.type}
+        ${notification.isRead ? "read" : "unread"}`}
+    onClick={() => onRead(notification.id)}
+    disabled={disabled || notification.isRead}
+>
 
             <span className="notification-icon" aria-hidden="true">
                 {config.icon}

@@ -77,3 +77,50 @@ export async function getNotifications(
 
     return result.data.map(mapNotification);
 }
+async function patchNotification(
+    path: string
+): Promise<void> {
+
+    const response = await fetch(
+        `${API_URL}${path}`,
+        {
+            method: "PATCH",
+            credentials: "include"
+        }
+    );
+
+    if (response.status === 401) {
+        throw new Error(
+            "Please log in to continue."
+        );
+    }
+
+    if (response.status === 404) {
+        throw new Error(
+            "Notification or API endpoint not found."
+        );
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            `HTTP error: ${response.status}`
+        );
+    }
+}
+
+export async function markNotificationAsRead(
+    id: number
+): Promise<void> {
+
+    await patchNotification(
+        `/notifications/${id}/read`
+    );
+}
+
+export async function markAllNotificationsAsRead():
+    Promise<void> {
+
+    await patchNotification(
+        "/notifications/read-all"
+    );
+}
