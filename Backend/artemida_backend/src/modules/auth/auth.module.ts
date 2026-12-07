@@ -4,10 +4,11 @@ import { AuthService } from "./auth.service.js";
 import { AuthController } from "./auth.controller.js";
 import { AuthGuard } from "./guards/auth.guard.js";
 import { RolesGuard } from "./guards/roles.guard.js";
+import { PasswordChangeGuard } from './guards/password.change.guard.js';
 
 @Module({
     imports:[UserModule],
-    providers: [AuthService, AuthGuard, RolesGuard],
+    providers: [AuthService, AuthGuard, RolesGuard, PasswordChangeGuard],
     controllers: [AuthController],
     exports:[AuthGuard, RolesGuard]
 })
