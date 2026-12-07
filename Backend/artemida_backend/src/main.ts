@@ -27,15 +27,19 @@ async function bootstrap() {
   const appPort = process.env.APP_PORT
   if(!appPort) throw new Error("port not defined")
 
+  const redisTls = process.env.REDIS_TLS === 'true';
   const redisHost = mode === APP_MODE.development ? process.env.REDIS_HOST_NAME_DEV : process.env.REDIS_HOST_NAME_PROD
   const redisPort = Number(process.env.REDIS_PORT)
   if(!redisHost || !redisPort) throw new Error("redis host/port not defined")
   const redisPassword = process.env.REDIS_PASSWORD
   if(!redisPassword) throw new Error("redis password not defined")
   const redisClient = createClient({
-    socket: { host: redisHost, port: redisPort },
+    socket: redisTls
+      ? { host: redisHost, port: redisPort, tls: true }
+      : { host: redisHost, port: redisPort },
     password: redisPassword,
   });
+  
   redisClient.on('error', (err) => console.error('Redis Client Error', err));
   await redisClient.connect()
 
