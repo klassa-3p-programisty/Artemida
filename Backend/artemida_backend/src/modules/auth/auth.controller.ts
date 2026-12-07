@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, Res, UseGuards, HttpStatus, HttpCode } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -29,6 +29,7 @@ export class AuthController {
   }
 
   @Post('password-recovery')
+  @HttpCode(HttpStatus.ACCEPTED)
   async passwordRecovery(@Body() recoveryDto: PasswordRecoveryDto) {
     return await this.authService.requestPasswordRecovery(recoveryDto);
   }

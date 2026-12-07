@@ -28,4 +28,13 @@ export class AdminController{
     ) {
         return this.adminService.processPasswordReset(id, req.user.id, dto);
     }
+
+    @Post('password-recovery-requests/:id/complete')
+    @Roles(Role.ADMIN)
+    completePasswordReset(
+        @Param('id', ParseIntPipe) id: number,
+        @Req() req: any,
+    ){
+        return this.adminService.completePasswordReset(id, req.user.id);
+    }
 }
