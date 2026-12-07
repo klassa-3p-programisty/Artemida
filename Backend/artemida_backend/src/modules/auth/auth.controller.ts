@@ -6,6 +6,7 @@ import { LoginDto } from './dto/login.dto.js';
 import { AuthGuard } from './guards/auth.guard.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { PasswordChangeGuard } from './guards/password.change.guard.js';
+import { AuthSessionDataDto } from './dto/auth.swagger.dto.js';
 
 @Controller('auth')
 @ApiTags('Authentication')
