@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { APP_MODE } from './types/app.types.js';
 import { createClient } from 'redis';
 import session from 'express-session'
@@ -12,7 +13,13 @@ import { ResponseEnvelopeInterceptor } from './common/interceptors/response-enve
 import { Reflector } from '@nestjs/core';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(
+  AppModule,
+  );
+  if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+  }
+  app.disable('x-powered-by');
   app.useGlobalPipes(new ValidationPipe());
   app.useGlobalFilters(new ApiExceptionFilter());
   app.useGlobalInterceptors(new ResponseEnvelopeInterceptor(app.get(Reflector)));
@@ -63,11 +70,32 @@ async function bootstrap() {
   )
 
   app.enableCors({
+    
     origin: 'http://localhost:5173',
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    app.enableCors({
+      origin: process.env.CORS_ORIGINS
+      ?.split(',')
+      .map(origin => origin.trim())
+      .filter(Boolean) ?? ['http://localhost:5173'],
+
+      credentials: true,
+      methods: [
+        'GET',
+        'POST',
+        'PUT',
+        'PATCH',
+        'DELETE',
+        'OPTIONS',
+      ],
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+      ],
   });
+  
 
   const options = new DocumentBuilder()
     .setTitle('Artemida API documentation')
