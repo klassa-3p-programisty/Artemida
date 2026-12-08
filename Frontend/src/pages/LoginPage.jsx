@@ -1,7 +1,7 @@
 import styles from "./styles/LoginPage.module.css";
 import { PasswordInput } from "../features/auth/components/PasswordInput";
 import { useLogin } from "../features/auth/hooks/useAuth";
-import { useNavigate } from "react-router";
+import { Link , useNavigate } from "react-router";
 import { PAGES } from "../app/routes/pages";
 import { useState } from "react";
 
@@ -139,9 +139,9 @@ function LoginPage() {
               )}
 
               <div className={styles.forgotWrapper}>
-                <a href="#forgot-password" className={styles.forgotLink}>
+                <Link to={PAGES.passwordRecovery} className={styles.forgotLink}>
                   Forgot password?
-                </a>
+                </Link>
               </div>
 
               <button
