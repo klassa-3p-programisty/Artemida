@@ -261,6 +261,59 @@ npm run build
 
 For the deployed frontend, set `VITE_BACKEND_URL=/api` at build time. Vite Proxy is not included in the static build; Nginx handles API routing. Coordinate server configuration changes with the server administrator.
 
+## 15. Verification Status
+
+**Last verified:** December 8, 2026  
+**Environment:** Windows, PowerShell, Vite Development Server  
+**Local URL:** http://localhost:5178  
+**Remote server:** https://artemida.mooo.com
+
+### Integration Test Results
+
+| Test | Status |
+|---|---|
+| Vite development server startup | PASS |
+| Remote backend connectivity | PASS |
+| Nginx Basic Auth | PASS |
+| HTTPS certificate verification | PASS |
+| API request forwarding | PASS |
+| Backend health check | PASS |
+| PostgreSQL connectivity | PASS |
+| User authentication | PASS |
+| Session cookie creation | PASS |
+| Session cookie persistence | PASS |
+| HttpOnly cookie attribute | PASS |
+| Secure cookie attribute | PASS |
+| SameSite=Lax cookie attribute | PASS |
+| Backend session recognition | PASS |
+| Mandatory password change enforcement | PASS |
+| CORS compatibility | PASS |
+| Password change workflow | PENDING |
+| Logout and session invalidation | PENDING |
+| Production build | PENDING |
+
+### Confirmed Behavior
+
+The Vite development proxy successfully forwards API requests to the remote ARTEMIDA backend.
+
+User authentication returns HTTP 201, and the browser successfully stores the session cookie with HttpOnly, Secure and SameSite=Lax attributes.
+
+The `/api/auth/me` endpoint recognizes the authenticated session and correctly restricts access when a mandatory password change is required.
+
+No additional proxy servers or changes to the backend cookie security policy are required for the verified development workflow.
+
+### Known Limitations
+
+- The complete password change and logout workflows require additional testing.
+- Frontend routing and authentication-related UI features are still under development.
+- The dependency audit detected four development dependency vulnerabilities associated with ESLint and its dependencies.
+- No known vulnerabilities were reported by `npm audit --omit=dev` during verification.
+- Dependency security updates will be handled separately.
+
+### Conclusion
+
+Remote backend integration has been successfully verified for connectivity, authentication and session persistence in the tested environment.
+
 ## 15. Verification status
 
 This workflow reflects the current development-server configuration and the frontend code reviewed during troubleshooting. The complete local proxy authentication and cookie lifecycle still require end-to-end verification. Swagger availability at `/docs` should also be checked if needed.
