@@ -1,31 +1,30 @@
-
 import styles from "./styles/LoginPage.module.css";
 import errorStyles from "../shared/hooks/AuthErrors.module.css";
+
 import { PasswordInput } from "../features/auth/components/PasswordInput";
 import { useAuthErrors } from "../shared/hooks/useAuthErrors";
-import { useNavigate } from "react-router";
+import { useChangeInitialPassword } from "../features/auth/hooks/useAuth";
+
+import { useNavigate, useLocation } from "react-router";
 import { PAGES } from "../app/routes/pages";
-import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 
 function FirstLoginPage() {
   const navigate = useNavigate();
-  
-  const queryClient = useQueryClient();
+  const location = useLocation();
 
-  const [isPending, setIsPending] = useState(false);
+  const userName = location.state?.user?.name;
 
-  const {
-    errorMessage,
-    clearErrors,
-    showError,
-  } = useAuthErrors();
+  const changePassword = useChangeInitialPassword();
+
+  const { errorMessage, clearErrors, showError } = useAuthErrors();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isPending) return;
+
+    if (changePassword.isPending) return;
 
     const formData = new FormData(e.currentTarget);
+
     const currentPassword = formData.get("currentPassword");
     const newPassword = formData.get("newPassword");
     const confirmPassword = formData.get("confirmPassword");
@@ -40,26 +39,30 @@ function FirstLoginPage() {
       return;
     }
 
-    setIsPending(true);
+    if (currentPassword === newPassword) {
+      showError("New password must be different from current password.");
+      return;
+    }
 
-        try {
-      // Здесь должен быть запрос на смену пароля с currentPassword и newPassword.
-
-      await queryClient.invalidateQueries({
-        queryKey: ["auth", "me"],
+    try {
+      await changePassword.mutateAsync({
+        currentPassword,
+        newPassword,
       });
 
-      navigate(PAGES.dashboard);
+      navigate(PAGES.dashboard, { replace: true });
     } catch (error) {
       if (!error.status) {
         showError("Network error. Check your connection.");
       } else if (error.status === 401) {
-        showError("Incorrect current password.");
+        showError("Current password is incorrect.");
+      } else if (error.status === 400) {
+        showError("Password does not meet the requirements.");
+      } else if (error.status === 429) {
+        showError("Too many attempts. Try again later.");
       } else {
         showError("Server error. Try again later.");
       }
-    } finally {
-      setIsPending(false);
     }
   };
 
@@ -91,12 +94,14 @@ function FirstLoginPage() {
               />
             </svg>
           </div>
+
           <p className={styles.mainText}>ARTEMIDA</p>
         </article>
 
         <article className={styles.heroArticle}>
           <div className={styles.tagline}>
             <span className={styles.taglineLine} aria-hidden="true"></span>
+
             <p className={styles.taglineText}>
               A LITTLE MORE FOCUS. A LOT MORE POSSIBLE.
             </p>
@@ -105,16 +110,14 @@ function FirstLoginPage() {
           <h1 className={styles.heroTitle}>
             Your school day.
             <br />
-            <span className={styles.heroTitleSecond}>
-              All in one place.
-            </span>
+            <span className={styles.heroTitleSecond}>All in one place.</span>
           </h1>
         </article>
 
         <article className={styles.footerArticle}>
           <p className={styles.footerText}>
-            Less time keeping track. More time moving forward. Your
-            assignments, conversations and next big ideas start <br />
+            Less time keeping track. More time moving forward. Your assignments,
+            conversations and next big ideas start <br />
             here.
           </p>
         </article>
@@ -124,7 +127,11 @@ function FirstLoginPage() {
         <div className={styles.formContainer}>
           <article className={styles.headerArticle}>
             <p className={styles.eyebrow}>WELCOME TO YOUR WORKSPACE</p>
-            <h2 className={styles.title}>Set up your password.</h2>
+
+            <h2 className={styles.title}>
+              {userName ? `Welcome, ${userName}!` : "Welcome to Artemida!"}
+            </h2>
+
             <p className={styles.subtitle}>
               Before continuing, you need to change your temporary password.
             </p>
@@ -141,6 +148,7 @@ function FirstLoginPage() {
                 id="currentPassword"
                 name="currentPassword"
                 label="Current Password"
+                autoComplete="current-password"
                 required
               />
 
@@ -148,6 +156,7 @@ function FirstLoginPage() {
                 id="newPassword"
                 name="newPassword"
                 label="New Password"
+                autoComplete="new-password"
                 required
               />
 
@@ -155,6 +164,7 @@ function FirstLoginPage() {
                 id="confirmPassword"
                 name="confirmPassword"
                 label="Confirm New Password"
+                autoComplete="new-password"
                 required
               />
 
@@ -166,14 +176,16 @@ function FirstLoginPage() {
 
               <button
                 type="submit"
-                disabled={isPending}
+                disabled={changePassword.isPending}
                 className={styles.submitBtn}
               >
                 <span>
-                  {isPending ? "Changing password..." : "Change password"}
+                  {changePassword.isPending
+                    ? "Changing password..."
+                    : "Change password"}
                 </span>
 
-                {!isPending && (
+                {!changePassword.isPending && (
                   <span className={styles.arrowSlot} aria-hidden="true">
                     <svg
                       width="12"

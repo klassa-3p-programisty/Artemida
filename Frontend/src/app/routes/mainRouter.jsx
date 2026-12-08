@@ -2,7 +2,6 @@ import { Routes, Route, Navigate } from "react-router";
 import { PAGES } from "./pages";
 import LoginPage from "../../pages/LoginPage";
 import FirstLoginPage from "../../pages/FirstLoginPage";
-//import DashboardPage from "../../pages/DashboardPage";
 import ProtectedRoute from "./ProtectedRoute";
 
 export function MainRouter() {

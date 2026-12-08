@@ -1,27 +1,25 @@
-import { useQuery, useMutation, useQueryClient, } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { AuthApi } from "../api/auth.api";
 
+const AUTH_KEY = ["auth", "me"];
 
-const AUTH_KEY = ["auth" , "me"];
-
-export function UseSession () {
-
-    return useQuery({
-        queryKey: AUTH_KEY,
-        queryFn: AuthApi.me,
-        retry: false,
-        staleTime: 60.000
-        });
+// Получение текущей сессии
+export function UseSession() {
+  return useQuery({
+    queryKey: AUTH_KEY,
+    queryFn: AuthApi.me,
+    retry: false,
+    staleTime: 60_000,
+  });
 }
 
+// Авторизация
+export function useLogin() {
+  const queryClient = useQueryClient();
 
-export function useLogin () {     
-
-const queryClient = useQueryClient();
-
-    return useMutation({
-    mutationFn: ({ login, password }) =>
-      AuthApi.login(login, password),
+  return useMutation({
+    mutationFn: ({ login, password }) => AuthApi.login(login, password),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
@@ -31,21 +29,35 @@ const queryClient = useQueryClient();
   });
 }
 
-export function useLogout () {
+// Смена первоначального пароля
+export function useChangeInitialPassword() {
+  const queryClient = useQueryClient();
 
-const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ currentPassword, newPassword }) =>
+      AuthApi.changeInitialPassword(currentPassword, newPassword),
 
-return useMutation({
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: AUTH_KEY,
+      });
+    },
+  });
+}
+
+// Выход из аккаунта
+export function useLogout() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
     mutationFn: AuthApi.logout,
 
     onSuccess: () => {
-        queryClient.setQueryData(AUTH_KEY , null);
+      queryClient.setQueryData(AUTH_KEY, null);
 
-        queryClient.removeQueries({
-            predicate: (query) => 
-
-            query.queryKey !== "auth",
-        });
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== "auth",
+      });
     },
-});
+  });
 }
