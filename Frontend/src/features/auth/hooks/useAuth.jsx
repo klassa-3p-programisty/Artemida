@@ -37,8 +37,7 @@ export function useLogout() {
     mutationFn: AuthApi.logout,
 
     onSuccess: () => {
-      queryClient.removeQueries();
-      queryClient.setQueryData(AUTH_KEY, null);
+      queryClient.clear();
     },
   });
 }
