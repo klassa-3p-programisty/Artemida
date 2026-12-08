@@ -27,3 +27,7 @@ We believe that a well-organized digital environment can reduce confusion, impro
 Artemida is currently in its early development stage.
 
 The project is being developed as a collaborative educational initiative, with a focus on learning, teamwork, and practical software development experience.
+
+## Infrastructure Documentation
+
+[ARTEMIDA Infrastructure Documentation](docs/infrastructure/README.md)
