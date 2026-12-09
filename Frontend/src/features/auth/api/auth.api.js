@@ -6,7 +6,7 @@ export const AuthApi = {
     const res = await fetch(`${env.API_URL}${API.auth.me}`, {
       credentials: "include",
     });
-
+    console.log("res", res);
     if (res.status === 400) {
       return null;
     }
@@ -14,7 +14,7 @@ export const AuthApi = {
     if (!res.ok) {
       throw new Error("Error of session");
     }
-
+    
     return res.json();
   },
 
