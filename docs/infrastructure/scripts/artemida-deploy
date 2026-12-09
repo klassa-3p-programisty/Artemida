@@ -1,0 +1,709 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+umask 077
+
+VERSION="2.0.0"
+CONFIG="/var/lib/artemida-deploy/config"
+
+if [[ $EUID -ne 0 ]]; then
+    echo "[ERROR] Run this command with sudo."
+    exit 1
+fi
+
+if [[ ! -f "$CONFIG" ]]; then
+    echo "[ERROR] Configuration file not found."
+    exit 1
+fi
+
+source "$CONFIG"
+
+log() {
+    local level="$1"
+    shift
+
+    printf '[%s] [%s] %s\n' \
+        "$(date -u '+%Y-%m-%d %H:%M:%S UTC')" \
+        "$level" "$*" | tee -a "$LOG_FILE"
+}
+
+fail() {
+    log ERROR "$*"
+    exit 1
+}
+
+git_cmd() {
+    sudo -u "$DEPLOY_USER" \
+        git -C "$SOURCE_DIR" "$@"
+}
+
+acquire_lock() {
+    exec 9>/run/lock/artemida-deploy.lock
+    flock -n 9 || fail "Another deployment is running."
+}
+
+show_help() {
+    cat <<EOF
+ARTEMIDA Deploy Manager v$VERSION
+
+Usage:
+    sudo artemida-deploy <command>
+
+Available commands:
+    help       Show this help
+    status     Show infrastructure status
+    version    Show version information
+    logs       Show deployment logs
+    check      Validate deployment environment
+
+Deployment and recovery:
+    backend
+    frontend
+    all
+    rollback backend
+    rollback frontend
+    history
+    releases
+    cleanup [--apply]
+EOF
+}
+
+show_status() {
+    echo "======================================"
+    echo "      ARTEMIDA Infrastructure"
+    echo "======================================"
+
+    echo
+    echo "[Docker Containers]"
+
+    docker ps -a \
+        --filter "name=artemida-" \
+        --format "table {{.Names}}\t{{.Status}}\t{{.Image}}"
+
+    echo
+    echo "[Disk Usage]"
+    df -h /
+
+    echo
+    echo "[Memory]"
+    free -h
+
+    echo
+    echo "[Backend Health]"
+
+    if response=$(curl -fsS --max-time 10 "$HEALTH_URL"); then
+        printf '%s\n' "$response" | jq .
+    else
+        echo "Backend health check failed."
+        return 1
+    fi
+}
+
+show_version() {
+    echo "Deploy Manager: $VERSION"
+    echo "Git Branch: $(git_cmd branch --show-current)"
+    echo "Source Commit: $(git_cmd rev-parse --short HEAD)"
+
+    echo
+    echo "[Backend Image]"
+
+    docker inspect \
+        --format '{{.Config.Image}} | {{.Image}}' \
+        "$BACKEND_CONTAINER"
+
+    echo
+    echo "[Frontend Root]"
+
+    readlink -f "$FRONTEND_ROOT"
+
+    echo
+    echo "[Available Frontend Releases]"
+
+    ls -1 "$FRONTEND_RELEASES"
+}
+
+check_environment() {
+    log INFO "Checking deployment environment..."
+
+    local cmd
+    local path
+    local free_disk
+    local branch
+
+    for cmd in docker git curl jq flock sudo; do
+        command -v "$cmd" >/dev/null \
+            || fail "Missing command: $cmd"
+    done
+
+    for path in \
+        "$SOURCE_DIR" \
+        "$BACKEND_SOURCE" \
+        "$FRONTEND_SOURCE" \
+        "$BACKEND_DIR" \
+        "$FRONTEND_DIR" \
+        "$FRONTEND_ROOT" \
+        "$FRONTEND_RELEASES" \
+        "$STATE_DIR"
+    do
+        [[ -d "$path" ]] \
+            || fail "Missing directory: $path"
+    done
+
+    for path in \
+        "$BACKEND_DIR/Dockerfile" \
+        "$BACKEND_DIR/compose.yml" \
+        "$BACKEND_DIR/.env" \
+        "$FRONTEND_DIR/Dockerfile"
+    do
+        [[ -f "$path" ]] \
+            || fail "Missing file: $path"
+    done
+
+    systemctl is-active --quiet docker \
+        || fail "Docker is not running."
+
+    docker compose version >/dev/null \
+        || fail "Docker Compose is unavailable."
+
+    docker network inspect "$DOCKER_NETWORK" >/dev/null \
+        || fail "Docker network not found."
+
+    branch=$(git_cmd branch --show-current)
+
+    [[ "$branch" == "$GIT_BRANCH" ]] \
+        || fail "Unexpected Git branch: $branch"
+
+    [[ -z "$(git_cmd status --porcelain)" ]] \
+        || fail "Git working tree is not clean."
+
+    free_disk=$(df -Pm / | awk 'NR == 2 {print $4}')
+
+    [[ "$free_disk" -ge "$MIN_FREE_DISK_MB" ]] \
+        || fail "Not enough free disk space."
+
+    log INFO "Git branch: $branch"
+    log INFO "Free disk space: ${free_disk} MB"
+    log SUCCESS "Deployment environment is ready."
+}
+
+
+update_source() {
+    log INFO "Updating source code..."
+
+    git_cmd fetch origin "$GIT_BRANCH" \
+        || fail "Git fetch failed."
+
+    git_cmd merge --ff-only "origin/$GIT_BRANCH" \
+        || fail "Git update failed."
+
+    [[ "$(git_cmd rev-parse HEAD)" == \
+       "$(git_cmd rev-parse "origin/$GIT_BRANCH")" ]] \
+        || fail "Local branch differs from remote branch."
+
+    [[ -z "$(git_cmd status --porcelain)" ]] \
+        || fail "Git working tree is not clean."
+
+    COMMIT=$(git_cmd rev-parse HEAD)
+
+    log INFO "Source commit: $COMMIT"
+}
+
+wait_for_backend() {
+    local deadline=$((SECONDS + HEALTH_TIMEOUT))
+    local response
+    local health
+
+    log INFO "Waiting for Backend health check..."
+
+    while (( SECONDS < deadline )); do
+        health=$(docker inspect \
+            --format '{{.State.Health.Status}}' \
+            "$BACKEND_CONTAINER" 2>/dev/null || true)
+
+        if [[ "$health" == "healthy" ]] &&
+           response=$(curl -fsS --max-time 5 "$HEALTH_URL") &&
+           jq -e '.status == "ok"' <<< "$response" >/dev/null
+        then
+            log SUCCESS "Backend is healthy."
+            return 0
+        fi
+
+        sleep 3
+    done
+
+    log ERROR "Backend health check timed out."
+    return 1
+}
+
+deploy_backend() {
+    local build_id="${COMMIT}-$(date -u +%Y%m%d%H%M%S)"
+    local runtime_image="$BACKEND_IMAGE:$build_id"
+    local migration_image="$MIGRATION_IMAGE:$build_id"
+    local old_image
+    local previous_tag
+    local new_image_id
+
+    old_image=$(docker inspect \
+        --format '{{.Image}}' "$BACKEND_CONTAINER") \
+        || fail "Cannot identify current Backend image."
+
+    previous_tag="$BACKEND_IMAGE:previous"
+
+    log INFO "Building Backend image..."
+
+    docker build \
+        --file "$BACKEND_DIR/Dockerfile" \
+        --target runtime \
+        --tag "$runtime_image" \
+        "$BACKEND_SOURCE" \
+        || fail "Backend build failed."
+
+    log INFO "Building migration image..."
+
+    docker build \
+        --file "$BACKEND_DIR/Dockerfile" \
+        --target migration \
+        --tag "$migration_image" \
+        "$BACKEND_SOURCE" \
+        || fail "Migration build failed."
+
+    [[ "$(git_cmd rev-parse HEAD)" == "$COMMIT" ]] \
+        || fail "Source commit changed during build."
+
+    [[ -z "$(git_cmd status --porcelain)" ]] \
+        || fail "Source files changed during build."
+
+    new_image_id=$(docker image inspect \
+        --format '{{.Id}}' "$runtime_image")
+
+    log INFO "Preserving current Backend image..."
+
+    docker tag "$old_image" "$BACKEND_IMAGE:recovery" \
+        || fail "Cannot preserve previous image."
+
+    log INFO "Creating PostgreSQL backup..."
+
+    systemctl start artemida-db-backup.service \
+        || fail "Database backup failed."
+
+    log INFO "Applying Prisma migrations..."
+
+    docker run --rm \
+        --network "$DOCKER_NETWORK" \
+        --env-file "$BACKEND_DIR/.env" \
+        "$migration_image" \
+        || fail "Prisma migration failed. Inspect database before retrying."
+
+    log INFO "Starting new Backend version..."
+
+    if ! ARTEMIDA_BACKEND_IMAGE="$runtime_image" \
+        docker compose \
+            --project-directory "$BACKEND_DIR" \
+            -f "$BACKEND_DIR/compose.yml" \
+            up -d --no-build --force-recreate backend
+    then
+        fail "Container update failed. Previous image preserved."
+    fi
+
+    if ! wait_for_backend; then
+        log ERROR "New Backend version failed health check."
+        fail "Manual recovery required. Database migrations may already be applied."
+    fi
+
+    docker tag "$old_image" "$previous_tag"
+    docker tag "$new_image_id" "$BACKEND_IMAGE:developing"
+
+    printf '%s\n' "$old_image" \
+        > "$STATE_DIR/backend/previous"
+
+    printf '%s\n' "$COMMIT" \
+        > "$STATE_DIR/backend/current"
+
+    printf '%s\n' "$new_image_id" \
+        > "$STATE_DIR/backend/current-image"
+
+    log SUCCESS "Backend deployment completed: $build_id"
+}
+
+
+switch_frontend() {
+    local release="$1"
+    local target="$FRONTEND_RELEASES/$release"
+    local next_link="${FRONTEND_ROOT}.next"
+
+    [[ -d "$target" ]] \
+        || fail "Frontend release not found: $release"
+
+    [[ -s "$target/index.html" ]] \
+        || fail "Frontend index.html is missing."
+
+    [[ -L "$FRONTEND_ROOT" ]] \
+        || fail "Frontend root is not a symbolic link."
+
+    [[ ! -e "$next_link" && ! -L "$next_link" ]] \
+        || fail "Temporary Frontend link already exists."
+
+    ln -s "$target" "$next_link" \
+        || fail "Cannot create Frontend release link."
+
+    if ! mv -Tf "$next_link" "$FRONTEND_ROOT"; then
+        rm -f -- "$next_link"
+        fail "Cannot activate Frontend release."
+    fi
+
+    log SUCCESS "Frontend release activated: $release"
+}
+
+deploy_frontend() {
+    local release
+    local release_dir
+    local build_dir
+    local old_target
+    local old_release
+
+    release="${COMMIT}-$(date -u +%Y%m%d%H%M%S)"
+    release_dir="$FRONTEND_RELEASES/$release"
+
+    [[ -L "$FRONTEND_ROOT" ]] \
+        || fail "Frontend root is not a symbolic link."
+
+    old_target=$(readlink -f "$FRONTEND_ROOT")
+    old_release=$(basename "$old_target")
+
+    [[ "$old_target" == "$FRONTEND_RELEASES/$old_release" ]] \
+        || fail "Unexpected active Frontend directory."
+
+    build_dir=$(mktemp -d "$FRONTEND_RELEASES/.build-XXXXXX")
+
+    log INFO "Building Frontend release: $release"
+
+    if ! docker build \
+        --file "$FRONTEND_DIR/Dockerfile" \
+        --build-arg VITE_BACKEND_URL=/api \
+        --target export \
+        --output "type=local,dest=$build_dir" \
+        "$FRONTEND_SOURCE"
+    then
+        rm -rf -- "$build_dir"
+        fail "Frontend build failed."
+    fi
+
+    if [[ ! -s "$build_dir/index.html" ]]; then
+        rm -rf -- "$build_dir"
+        fail "Frontend build output is invalid."
+    fi
+
+    if [[ "$(git_cmd rev-parse HEAD)" != "$COMMIT" ]] ||
+       [[ -n "$(git_cmd status --porcelain)" ]]
+    then
+        rm -rf -- "$build_dir"
+        fail "Source changed during Frontend build."
+    fi
+
+    log INFO "Preparing Frontend release..."
+
+    chown -R root:www-data "$build_dir"
+
+    find "$build_dir" -type d -exec chmod 755 {} \;
+    find "$build_dir" -type f -exec chmod 644 {} \;
+
+    [[ ! -e "$release_dir" ]] \
+        || fail "Frontend release already exists."
+
+    mv -T "$build_dir" "$release_dir"
+
+    nginx -t \
+        || fail "Nginx configuration check failed."
+
+    switch_frontend "$release"
+
+    printf '%s\n' "$old_release" \
+        > "$STATE_DIR/frontend/previous"
+
+    printf '%s\n' "$release" \
+        > "$STATE_DIR/frontend/current"
+
+    printf '%s\n' "$COMMIT" \
+        > "$STATE_DIR/frontend/current-commit"
+
+    log SUCCESS "Frontend deployment completed: $release"
+}
+
+deploy_all() {
+    log INFO "Starting full ARTEMIDA deployment..."
+
+    deploy_backend
+    deploy_frontend
+
+    log SUCCESS "Full deployment completed: $COMMIT"
+}
+
+rollback_backend() {
+    local target_image
+    local active_image
+    local confirmation
+
+    [[ -s "$STATE_DIR/backend/previous" ]] \
+        || fail "No previous Backend version found."
+
+    target_image=$(cat "$STATE_DIR/backend/previous")
+
+    active_image=$(docker inspect \
+        --format '{{.Image}}' "$BACKEND_CONTAINER")
+
+    docker image inspect "$target_image" >/dev/null \
+        || fail "Previous Backend image is missing."
+
+    [[ "$target_image" != "$active_image" ]] \
+        || fail "Target image is already active."
+
+    echo "WARNING: Database migrations will NOT be reverted."
+    echo "Verify database compatibility before continuing."
+    echo
+    echo "Current: $active_image"
+    echo "Target:  $target_image"
+    echo
+
+    read -r -p "Type ROLLBACK to continue: " confirmation
+
+    [[ "$confirmation" == "ROLLBACK" ]] \
+        || fail "Rollback cancelled."
+
+    docker tag "$active_image" "$BACKEND_IMAGE:recovery"
+    docker tag "$target_image" "$BACKEND_IMAGE:rollback"
+
+    log INFO "Rolling back Backend..."
+
+    ARTEMIDA_BACKEND_IMAGE="$BACKEND_IMAGE:rollback" \
+        docker compose \
+            --project-directory "$BACKEND_DIR" \
+            -f "$BACKEND_DIR/compose.yml" \
+            up -d --no-build --force-recreate backend \
+        || fail "Backend rollback failed."
+
+    wait_for_backend \
+        || fail "Rollback health check failed. Manual recovery required."
+
+    docker tag "$active_image" "$BACKEND_IMAGE:previous"
+    docker tag "$target_image" "$BACKEND_IMAGE:developing"
+
+    printf '%s\n' "$active_image" \
+        > "$STATE_DIR/backend/previous"
+
+    printf '%s\n' "$target_image" \
+        > "$STATE_DIR/backend/current-image"
+
+    printf '%s\n' "rollback:$target_image" \
+        > "$STATE_DIR/backend/current"
+
+    log SUCCESS "Backend rollback completed: $target_image"
+}
+
+
+rollback_frontend() {
+    local target_release
+    local active_target
+    local active_release
+    local commit
+
+    [[ -s "$STATE_DIR/frontend/previous" ]] \
+        || fail "No previous Frontend release found."
+
+    target_release=$(cat "$STATE_DIR/frontend/previous")
+
+    [[ "$target_release" =~ ^(baseline|[a-f0-9]{40}-[0-9]{14})$ ]] \
+        || fail "Invalid release identifier."
+
+    active_target=$(readlink -f "$FRONTEND_ROOT")
+    active_release=$(basename "$active_target")
+
+    [[ "$active_target" == "$FRONTEND_RELEASES/$active_release" ]] \
+        || fail "Unexpected active Frontend directory."
+
+    [[ "$target_release" != "$active_release" ]] \
+        || fail "Target release is already active."
+
+    nginx -t \
+        || fail "Nginx configuration check failed."
+
+    log INFO "Rolling back Frontend..."
+
+    switch_frontend "$target_release"
+
+    printf '%s\n' "$active_release" \
+        > "$STATE_DIR/frontend/previous"
+
+    printf '%s\n' "$target_release" \
+        > "$STATE_DIR/frontend/current"
+
+    if [[ "$target_release" == "baseline" ]]; then
+        commit="unknown"
+    else
+        commit="${target_release%%-*}"
+    fi
+
+    printf '%s\n' "$commit" \
+        > "$STATE_DIR/frontend/current-commit"
+
+    log SUCCESS "Frontend rollback completed: $target_release"
+}
+
+
+history() {
+    grep -E '\[SUCCESS\].*(deployment completed|rollback completed)|\[ERROR\]' "$LOG_FILE" || true
+    if [[ -f "$STATE_DIR/history.log" ]]; then
+        echo "[Operation outcomes]"
+        cat "$STATE_DIR/history.log"
+    fi
+}
+
+releases() {
+    show_version
+    echo "[Backend and migration images]"
+    docker image ls "$BACKEND_IMAGE"
+    docker image ls "$MIGRATION_IMAGE"
+    echo "[Previous versions]"
+    cat "$STATE_DIR/backend/previous" "$STATE_DIR/frontend/previous"
+}
+
+cleanup() {
+    local mode="${1:-}" active previous current name id repo tag ref n
+    [[ -z "$mode" || "$mode" == --apply ]] || fail "Usage: cleanup [--apply]"
+    active=$(readlink -f "$FRONTEND_ROOT")
+    current=$(cat "$STATE_DIR/frontend/current")
+    previous=$(cat "$STATE_DIR/frontend/previous")
+    [[ "$active" == "$FRONTEND_RELEASES/$current" && -s "$active/index.html" && -s "$FRONTEND_RELEASES/$previous/index.html" ]] || fail "Frontend state mismatch."
+    local running saved old
+    running=$(docker inspect --format '{{.Image}}' "$BACKEND_CONTAINER")
+    saved=$(cat "$STATE_DIR/backend/current-image")
+    old=$(cat "$STATE_DIR/backend/previous")
+    [[ "$running" == "$saved" ]] || fail "Backend state mismatch."
+    docker image inspect "$old" >/dev/null || fail "Previous Backend image missing."
+    [[ "$MAX_RELEASES" =~ ^[0-9]+$ ]] || fail "Invalid retention setting."
+    local -a candidates=() rows=()
+    mapfile -t rows < <(find "$FRONTEND_RELEASES" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -t- -k2,2r)
+    n=0
+    for name in "${rows[@]}"; do
+        [[ "$name" =~ ^[a-f0-9]{40}-[0-9]{14}$ ]] || continue
+        [[ "$name" != "$current" && "$name" != "$previous" ]] || continue
+        n=$((n+1))
+        if (( n > MAX_RELEASES )); then candidates+=("$name"); fi
+    done
+    for name in "${candidates[@]}"; do
+        echo "Frontend cleanup candidate: $name"
+        if [[ "$mode" == --apply ]]; then
+            rm -rf -- "$FRONTEND_RELEASES/$name"
+            log INFO "Removed Frontend release: $name"
+        fi
+    done
+    # Only timestamped manager tags; legacy tags and protected image IDs remain.
+    for repo in "$BACKEND_IMAGE" "$MIGRATION_IMAGE"; do
+        mapfile -t rows < <(docker image ls "$repo" --format '{{.Tag}}' | sort -t- -k2,2r)
+        n=0
+        for tag in "${rows[@]}"; do
+            [[ "$tag" =~ ^[a-f0-9]{40}-[0-9]{14}$ ]] || continue
+            ref="$repo:$tag"
+            id=$(docker image inspect --format '{{.Id}}' "$ref")
+            if [[ "$repo" == "$BACKEND_IMAGE" ]]; then
+                local protected=0 alias alias_id
+                for alias in baseline previous developing recovery rollback; do
+                    alias_id=$(docker image inspect --format '{{.Id}}' "$repo:$alias" 2>/dev/null || true)
+                    [[ "$id" != "$alias_id" ]] || protected=1
+                done
+                [[ "$id" != "$running" && "$id" != "$old" && "$protected" == 0 ]] || continue
+            fi
+            n=$((n+1))
+            if (( n > MAX_RELEASES )); then
+                echo "Image cleanup candidate: $ref"
+                if [[ "$mode" == --apply ]]; then
+                    docker image rm "$ref" || fail "Image removal failed: $ref"
+                    log INFO "Removed image tag: $ref"
+                fi
+            fi
+        done
+    done
+    log SUCCESS "Cleanup completed (${mode:-preview})."
+}
+
+record_outcome() {
+    local rc=$?
+    printf '%s | %s | exit=%s\n' "$(date -u +%FT%TZ)" "$OPERATION" "$rc" >> "$STATE_DIR/history.log"
+}
+
+OPERATION="${1:-help} ${2:-}"
+case "${1:-help}" in
+    backend|frontend|all|rollback|cleanup)
+        trap record_outcome EXIT
+        ;;
+esac
+
+case "${1:-help}" in
+    history) history ;;
+    releases) releases ;;
+    cleanup) acquire_lock; cleanup "${2:-}" ;;
+
+    help|--help|-h)
+        show_help
+        ;;
+
+    status)
+        show_status
+        ;;
+
+    version)
+        show_version
+        ;;
+
+    logs)
+        tail -n 100 "$LOG_FILE"
+        ;;
+
+    check)
+        acquire_lock
+        check_environment
+        ;;
+
+    backend)
+        acquire_lock
+        check_environment
+        update_source
+        deploy_backend
+        ;;
+
+    frontend)
+        acquire_lock
+        check_environment
+        update_source
+        deploy_frontend
+        ;;
+
+    all)
+        acquire_lock
+        check_environment
+        update_source
+        deploy_all
+        ;;
+
+    rollback)
+        acquire_lock
+
+        case "${2:-}" in
+            backend)
+                rollback_backend
+                ;;
+
+            frontend)
+                rollback_frontend
+                ;;
+
+            *)
+                fail "Usage: artemida-deploy rollback backend|frontend"
+                ;;
+    esac
+    ;;
+
+        *)
+        fail "Unknown command. Use artemida-deploy help."
+    ;;
+
+esac
