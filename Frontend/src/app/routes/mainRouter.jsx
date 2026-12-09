@@ -8,6 +8,8 @@ import DashboardLayout from "../../features/dashboard/shared/components/Dashboar
 export function MainRouter() {
   return (
     <Routes>
+      <Route path="/" element={<Navigate to={PAGES.login} replace />} />
+      
       <Route path={PAGES.login} element={<LoginPage />} />
 
       <Route element={<DashboardRoute />}>
