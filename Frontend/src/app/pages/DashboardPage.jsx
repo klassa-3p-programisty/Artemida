@@ -1,11 +1,11 @@
-import { messages } from '../i18n'
-import { DashboardTopBar } from '../features/dashboard/shared/components/DashboardTopBar'
-import { DashboardSidebar } from '../features/dashboard/shared/components/DashboardSidebar'
-import { StudentDashboardContainer } from '../features/dashboard/student/components/StudentDashboardContainer'
-import { TeacherDashboardContainer } from '../features/dashboard/teacher/components/TeacherDashboardContainer'
-import { AdminDashboardContainer } from '../features/dashboard/admin/components/AdminDashboardContainer'
+import { messages } from '../../i18n'
+import { DashboardTopBar } from '../../features/dashboard/shared/components/DashboardTopBar'
+import { DashboardSidebar } from '../../features/dashboard/shared/components/DashboardSidebar'
+import { StudentDashboardContainer } from '../../features/dashboard/student/components/StudentDashboardContainer'
+import { TeacherDashboardContainer } from '../../features/dashboard/teacher/components/TeacherDashboardContainer'
+import { AdminDashboardContainer } from '../../features/dashboard/admin/components/AdminDashboardContainer'
 import { useEffect, useState } from 'react'
-import { getCurrentSession } from '../features/auth/api/getCurrentSession'
+import { getCurrentSession } from '../../features/auth/api/getCurrentSession'
 
 
 
@@ -30,7 +30,7 @@ function RoleBasedDashboard({ role, user }) {
 }
 
 // Restore the session before displaying the dashboard or its navigation.
-export default function App() {
+export default function DashboardPage() {
   const [status, setStatus] = useState('loading')
   const [session, setSession] = useState(null)
   const text = messages.dashboardSession
