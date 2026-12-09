@@ -1,0 +1,7 @@
+[Unit]
+Description=ARTEMIDA configuration backup
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/artemida-backup

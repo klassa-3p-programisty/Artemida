@@ -7,11 +7,7 @@ import ProtectedRoute from "./ProtectedRoute";
 export function MainRouter() {
   return (
     <Routes>
-      <Route
-        path="/"
-        element={<Navigate to={PAGES.login} replace />}
-      />
-
+      <Route path="/" element={<Navigate to={PAGES.login} replace />} />
       <Route path={PAGES.login} element={<LoginPage />} />
 
       {/* Password change required */}

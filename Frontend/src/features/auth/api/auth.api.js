@@ -2,7 +2,9 @@ import { API } from "../../../shared/api/api";
 import { env } from "../../../shared/api/env";
 
 export const AuthApi = {
-  async me() {
+
+async me() {
+    
     const res = await fetch(`${env.API_URL}${API.auth.me}`, {
       credentials: "include",
     });

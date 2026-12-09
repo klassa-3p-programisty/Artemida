@@ -4,7 +4,6 @@ import { AuthApi } from "../api/auth.api";
 
 const AUTH_KEY = ["auth", "me"];
 
-// Получение текущей сессии
 export function UseSession() {
   return useQuery({
     queryKey: AUTH_KEY,
@@ -14,7 +13,6 @@ export function UseSession() {
   });
 }
 
-// Авторизация
 export function useLogin() {
   const queryClient = useQueryClient();
 
@@ -29,7 +27,6 @@ export function useLogin() {
   });
 }
 
-// Смена первоначального пароля
 export function useChangeInitialPassword() {
   const queryClient = useQueryClient();
 
@@ -45,7 +42,6 @@ export function useChangeInitialPassword() {
   });
 }
 
-// Выход из аккаунта
 export function useLogout() {
   const queryClient = useQueryClient();
 
