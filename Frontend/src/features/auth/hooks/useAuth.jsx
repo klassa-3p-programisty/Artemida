@@ -34,8 +34,8 @@ export function useChangeInitialPassword() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ currentPassword, newPassword }) =>
-      AuthApi.changeInitialPassword(currentPassword, newPassword),
+    mutationFn: ({ currentPassword, newPassword, confirmPassword }) =>
+      AuthApi.changeInitialPassword(currentPassword, newPassword, confirmPassword),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({

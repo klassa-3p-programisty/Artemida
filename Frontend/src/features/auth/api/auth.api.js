@@ -6,16 +6,22 @@ export const AuthApi = {
     const res = await fetch(`${env.API_URL}${API.auth.me}`, {
       credentials: "include",
     });
-    console.log("res", res);
-    if (res.status === 400) {
+
+    if (res.status === 401) {
       return null;
     }
 
     if (!res.ok) {
       throw new Error("Error of session");
     }
-    
-    return res.json();
+
+    const body = await res.json();
+
+    if (!body.success) {
+      throw new Error("Error of session");
+    }
+
+    return body.data;
   },
 
   async login(login, password) {
@@ -37,8 +43,8 @@ export const AuthApi = {
     return res.json();
   },
 
-  async changeInitialPassword(currentPassword, newPassword) {
-    const res = await fetch(`${env.API_URL}/auth/change-initial-password`, {
+  async changeInitialPassword(currentPassword, newPassword, confirmPassword) {
+    const res = await fetch(`${env.API_URL}${API.auth.changePassword}`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -47,6 +53,7 @@ export const AuthApi = {
       body: JSON.stringify({
         currentPassword,
         newPassword,
+        confirmPassword,
       }),
     });
 

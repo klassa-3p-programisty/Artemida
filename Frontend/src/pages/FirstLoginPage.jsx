@@ -48,6 +48,7 @@ function FirstLoginPage() {
       await changePassword.mutateAsync({
         currentPassword,
         newPassword,
+        confirmPassword,
       });
 
       navigate(PAGES.dashboard, { replace: true });
