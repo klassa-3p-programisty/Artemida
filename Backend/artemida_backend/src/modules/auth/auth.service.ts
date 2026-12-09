@@ -1,5 +1,12 @@
-import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+} from '@nestjs/common';
+
 import bcrypt from 'bcrypt';
+
 import { UserStatus } from '../../generated/prisma/enums.js';
 import { UserService } from '../users/user.service.js';
 import { PasswordRecoveryDto } from './dto/password-recovery.dto.js';
@@ -19,36 +26,45 @@ export class AuthService {
       throw new UnauthorizedException('Invalid login or password');
     }
 
-    //TODO: ?
     if (user.status === UserStatus.BLOCKED) {
       throw new ForbiddenException('Account is not active');
     }
 
     const { passwordHash, ...safeUser } = user;
     void passwordHash;
+
     return safeUser;
   }
 
   async requestPasswordRecovery(dto: PasswordRecoveryDto) {
     const login = dto.login.trim();
-    const user = await this.prisma.user.findUnique({ where: { login }});
-    
-    if(user) {
+
+    const user = await this.prisma.user.findUnique({
+      where: { login },
+    });
+
+    if (user) {
       const existing = await this.prisma.passwordResetRequest.findFirst({
-        where: {userId: user.id, status: 'PENDING'},
+        where: {
+          userId: user.id,
+          status: 'PENDING',
+        },
       });
 
-      if(!existing) {
+      if (!existing) {
         const admins = await this.prisma.user.findMany({
-          where: { role: 'ADMIN'},
+          where: { role: 'ADMIN' },
           select: { id: true },
         });
 
-      await this.prisma.$transaction([
-        this.prisma.passwordResetRequest.create({
-          data: { userId: user.id },
-        }),
-        this.prisma.notification.createMany({
+        await this.prisma.$transaction([
+          this.prisma.passwordResetRequest.create({
+            data: {
+              userId: user.id,
+            },
+          }),
+
+          this.prisma.notification.createMany({
             data: admins.map((admin) => ({
               userId: admin.id,
               type: 'PASSWORD_RECOVERY',
@@ -59,8 +75,46 @@ export class AuthService {
         ]);
       }
     }
+
     return {
-      message: 'Administrator got your request'
+      message: 'Administrator got your request',
+    };
+  }
+
+  async changePassword(
+    userId: number,
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string,
+  ) {
+    if (newPassword !== confirmPassword) {
+      throw new BadRequestException('Passwords do not match');
+    }
+
+    if (Buffer.byteLength(newPassword, 'utf8') > 72) {
+      throw new BadRequestException('Password exceeds bcrypt limit');
+    }
+
+    const user = await this.userService.getUserById(userId);
+
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+      throw new UnauthorizedException('Invalid current password');
+    }
+
+    if (await bcrypt.compare(newPassword, user.passwordHash)) {
+      throw new BadRequestException('New password must be different');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+
+    await this.userService.updatePassword(userId, passwordHash);
+
+    return {
+      message: 'Password changed successfully',
     };
   }
 }

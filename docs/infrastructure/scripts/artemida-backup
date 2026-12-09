@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+umask 077
+
+exec 9>/run/lock/artemida-deploy.lock
+flock -w 300 9
+
+BACKUP_DIR="/srv/backups/configs"
+DATE=$(date -u +%Y-%m-%d_%H-%M-%S)
+ARCHIVE="$BACKUP_DIR/artemida-config-$DATE.tar.gz"
+
+echo "[INFO] Starting ARTEMIDA backup..."
+
+PATHS=(
+    etc/nginx
+    etc/letsencrypt
+    etc/ssh
+    etc/ufw
+    etc/fail2ban
+    etc/docker
+    etc/apt/apt.conf.d
+    etc/hostname
+    etc/hosts
+    etc/fstab
+
+    home/biba/.ssh/authorized_keys
+    home/nikon/.ssh/authorized_keys
+
+    srv/infrastructure
+    srv/artemida/backend
+    srv/artemida/frontend
+
+    usr/local/sbin/artemida-backup
+    usr/local/sbin/artemida-db-backup
+    usr/local/sbin/artemida-status
+    usr/local/sbin/artemida-access
+    usr/local/sbin/artemida-access-sync
+    usr/local/sbin/artemida-deploy
+    var/lib/artemida-deploy
+    var/www/artemida
+    var/www/artemida-releases
+
+    etc/systemd/system/artemida-backup.service
+    etc/systemd/system/artemida-backup.timer
+    etc/systemd/system/artemida-db-backup.service
+    etc/systemd/system/artemida-db-backup.timer
+)
+
+TEMP_ARCHIVE=$(mktemp "$BACKUP_DIR/.backup-XXXXXX")
+trap 'rm -f -- "$TEMP_ARCHIVE"' EXIT
+
+tar -czf "$TEMP_ARCHIVE" -C / "${PATHS[@]}"
+
+# Verify archive integrity
+tar -tzf "$TEMP_ARCHIVE" > /dev/null
+
+mv -- "$TEMP_ARCHIVE" "$ARCHIVE"
+
+# Remove backups older than 7 days
+find "$BACKUP_DIR" -maxdepth 1 -type f \
+    -name "artemida-config-*.tar.gz" \
+    -mmin +10080 -delete
+
+echo "[SUCCESS] Backup created: $ARCHIVE"
+du -h "$ARCHIVE"
