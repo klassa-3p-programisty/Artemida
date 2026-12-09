@@ -9,9 +9,9 @@ export function MainRouter() {
     <Routes>
       <Route path="/" element={<Navigate to={PAGES.login} replace />} />
       <Route path={PAGES.login} element={<LoginPage />} />
-      <Route path={PAGES.firstLogin} element={<FirstLoginPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path={PAGES.dashboard} element={<div>Dashboard</div>} />
+        <Route path={PAGES.firstLogin} element={<FirstLoginPage />} />
       </Route>
     </Routes>
   );
