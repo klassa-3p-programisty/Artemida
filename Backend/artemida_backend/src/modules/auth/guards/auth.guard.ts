@@ -18,13 +18,6 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
     
-    if (user.mustChangePassword) {
-      throw new ForbiddenException('Password change required');
-    }
-    
-    if (user.status !== UserStatus.ACTIVE) {
-      throw new ForbiddenException('Account is not active');
-    }
     const { passwordHash, ...safeUser } = user;
     void passwordHash;
     request.user = safeUser;
