@@ -13,10 +13,15 @@ export default function DashboardRoute() {
     const text = messages.dashboardSession;
     const session = data?.data;
 
-    // Wait until the session request is completed.
-    if(isPending) {
-        return <Navigate to={PAGES.LOGIN} replace />;
-    };
+    // Display the loading state while restoring the session.
+    if (isPending) {
+        return <main role="status">{text.loading}</main>;
+    }
+
+    // Redirect users without a confirmed session.
+    if (isError || !session) {
+        return <Navigate to={PAGES.login} replace />;
+    }
 
     // Block dashboard access until the password is changed.
     if(session.mustChangePassword !== false){

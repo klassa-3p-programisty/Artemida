@@ -109,3 +109,18 @@
     align-items: flex-start;
   }
 }
+
+/* Place the navigation beside the dashboard on wide screens. */
+.dashboard-body {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: calc(100vh - 64px);
+}
+
+/* Stack the navigation and content on narrow screens. */
+@media (max-width: 48rem) {
+  .dashboard-body {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+}

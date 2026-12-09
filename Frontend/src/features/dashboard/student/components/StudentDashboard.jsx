@@ -6,7 +6,6 @@ import { UnreadMessages } from '../../shared/components/UnreadMessages'
 import { DashboardNotifications } from '../../shared/components/DashboardNotifications'
 import { DueTodayBanner } from './DueTodayBanner'
 import '../styles/DashboardStats.css'
-import '../../shared/styles/DashboardLayout.css'
 
 
 // Display the school date using the current interface language.
