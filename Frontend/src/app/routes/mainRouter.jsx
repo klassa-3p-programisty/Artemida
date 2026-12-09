@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from "react-router";
 import { PAGES } from "./pages";
 import LoginPage from "../../pages/LoginPage";
-import DashboardPage from "../pages/DashboardPage";
+import DashboardPage from "../../pages/DashboardPage";
 
 export function MainRouter() {
   return (
