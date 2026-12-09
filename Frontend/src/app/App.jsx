@@ -11,7 +11,7 @@ import { getCurrentSession } from '../features/auth/api/getCurrentSession'
 
 
 // Render sample cards for the role returned by the backend.
-function DashboardPreview({ role, user }) {
+function RoleBasedDashboard({ role, user }) {
   switch (role) {
     // Load recovery requests and recent events for the signed-in admin.
     case 'ADMIN':
@@ -82,7 +82,7 @@ export default function App() {
 
       <div className="dashboard-body">
         <DashboardSidebar role={role} />
-        <DashboardPreview role={role} user={user} />
+        <RoleBasedDashboard role={role} user={user} />
       </div>
     </>
   )
