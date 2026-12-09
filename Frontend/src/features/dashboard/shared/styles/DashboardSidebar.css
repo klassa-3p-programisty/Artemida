@@ -1,0 +1,39 @@
+.dashboard-sidebar {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 24px 12px;
+  border-inline-end: 1px solid #e1e6d0;
+  background: #f9faf4;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.dashboard-sidebar ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Keep long Polish labels readable and keyboard focus visible. */
+.dashboard-sidebar a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #353d25;
+  font-size: 15px;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-sidebar a:hover,
+.dashboard-sidebar a:focus-visible {
+  background: #e6ebd3;
+  color: #1f2614;
+}
+
+.dashboard-sidebar a:focus-visible {
+  outline: 2px solid #556b2f;
+  outline-offset: 2px;
+}

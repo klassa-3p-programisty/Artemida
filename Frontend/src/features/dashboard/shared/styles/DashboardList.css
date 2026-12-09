@@ -1,0 +1,50 @@
+/* Match the surface and spacing of the upcoming deadlines card. */
+.dashboard-list {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #e1e6d0;
+  border-radius: 16px;
+  background: #fff;
+  color: #1f2614;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-list h2 {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+/* Separate assignments while keeping each title close to its subject. */
+.dashboard-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-list li {
+  padding-block: 12px;
+}
+
+.dashboard-list li + li {
+  border-top: 1px solid #e1e6d0;
+}
+
+.dashboard-list li p {
+  margin: 4px 0 0;
+  color: #49533b;
+  font-size: 0.875rem;
+}
+
+/* Apply feedback styles only to messages directly inside the section. */
+.dashboard-list > p {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f3f5ea;
+}
+
+.dashboard-list > p[role='alert'] {
+  background: #f1e2e0;
+  color: #702e28;
+}

@@ -1,0 +1,45 @@
+/* Match the spacing and colors of the other dashboard sections. */
+.dashboard-notifications {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #e1e6d0;
+  border-radius: 16px;
+  background: #fff;
+  color: #1f2614;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-notifications h2 {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+/* Use native list markers so long titles wrap under the first word. */
+.dashboard-notifications ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+
+.dashboard-notifications li {
+  padding-block: 8px;
+  line-height: 1.5;
+}
+
+.dashboard-notifications li::marker {
+  color: #556b2f;
+}
+
+/* Give the section's feedback messages their own background. */
+.dashboard-notifications > p {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f3f5ea;
+}
+
+.dashboard-notifications > p[role='alert'] {
+  background: #f1e2e0;
+  color: #702e28;
+}
