@@ -50,6 +50,10 @@ export function useChangePassword() {
       }),
 
     onSuccess: async () => {
+      await queryClient.cancelQueries({
+        queryKey: AUTH_KEY,
+      });
+
       await queryClient.invalidateQueries({
         queryKey: AUTH_KEY,
       });
@@ -78,6 +82,6 @@ export function useLogout() {
   });
 }
 
-// Backward compatibility with Developing
+// Backward compatibility
 export const UseSession = useSession;
 export const useChangeInitialPassword = useChangePassword;

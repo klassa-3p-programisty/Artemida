@@ -3,7 +3,10 @@ import errorStyles from "../shared/hooks/AuthErrors.module.css";
 
 import { PasswordInput } from "../features/auth/components/PasswordInput";
 import { useAuthErrors } from "../shared/hooks/useAuthErrors";
-import { useChangeInitialPassword } from "../features/auth/hooks/useAuth";
+import {
+  useSession,
+  useChangePassword,
+} from "../features/auth/hooks/useAuth";
 
 import { useNavigate, useLocation } from "react-router";
 import { PAGES } from "../app/routes/pages";
@@ -11,61 +14,68 @@ import { PAGES } from "../app/routes/pages";
 function FirstLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  
+  const { data: session } = useSession();
 
-  const userName = location.state?.user?.name;
+  const userName =
+    session?.user?.name ?? location.state?.user?.name;
 
-  const changePassword = useChangeInitialPassword();
+  const changePassword = useChangePassword();
 
   const { errorMessage, clearErrors, showError } = useAuthErrors();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (changePassword.isPending) return;
+  if (changePassword.isPending) return;
 
-    const formData = new FormData(e.currentTarget);
+  clearErrors();
 
-    const currentPassword = formData.get("currentPassword");
-    const newPassword = formData.get("newPassword");
-    const confirmPassword = formData.get("confirmPassword");
+  const formData = new FormData(e.currentTarget);
 
-    if (newPassword !== confirmPassword) {
-      showError("New passwords do not match.");
-      return;
+  const currentPassword = formData.get("currentPassword");
+  const newPassword = formData.get("newPassword");
+  const confirmPassword = formData.get("confirmPassword");
+
+  if (newPassword !== confirmPassword) {
+    showError("New passwords do not match.");
+    return;
+  }
+
+  if (newPassword.length < 8) {
+    showError("Password must contain at least 8 characters.");
+    return;
+  }
+
+  if (currentPassword === newPassword) {
+    showError("New password must be different from current password.");
+    return;
+  }
+
+  try {
+    await changePassword.mutateAsync({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
+
+    navigate(PAGES.dashboard, { replace: true });
+  } catch (error) {
+    if (error.code === "BASIC_AUTH_REQUIRED") {
+      showError("Development server authentication failed.");
+    } else if (!error.status) {
+      showError("Network error. Check your connection.");
+    } else if (error.status === 401) {
+      showError("Current password is incorrect.");
+    } else if (error.status === 400) {
+      showError("Password does not meet the requirements.");
+    } else if (error.status === 429) {
+      showError("Too many attempts. Try again later.");
+    } else {
+      showError("Server error. Try again later.");
     }
-
-    if (newPassword.length < 8) {
-      showError("Password must contain at least 8 characters.");
-      return;
-    }
-
-    if (currentPassword === newPassword) {
-      showError("New password must be different from current password.");
-      return;
-    }
-
-    try {
-      await changePassword.mutateAsync({
-        currentPassword,
-        newPassword,
-        confirmPassword,
-      });
-
-      navigate(PAGES.dashboard, { replace: true });
-    } catch (error) {
-      if (!error.status) {
-        showError("Network error. Check your connection.");
-      } else if (error.status === 401) {
-        showError("Current password is incorrect.");
-      } else if (error.status === 400) {
-        showError("Password does not meet the requirements.");
-      } else if (error.status === 429) {
-        showError("Too many attempts. Try again later.");
-      } else {
-        showError("Server error. Try again later.");
-      }
-    }
-  };
+  }
+};
 
   return (
     <section className={styles.wrapper}>
