@@ -89,7 +89,7 @@ export class UserService{
         return `${firstNameLeter}${lastNameLetter}${code}`
     }
 
-    private generatePassword(rawLength: number = 12,word: string = '',): string {
+    generatePassword(rawLength: number = 12,word: string = '',): string {
         const length = rawLength + word.length
         if (!Number.isInteger(length) || length < 1) {
             throw new Error('Password length must be a positive integer');
