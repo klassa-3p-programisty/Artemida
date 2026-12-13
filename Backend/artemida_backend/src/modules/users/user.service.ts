@@ -6,6 +6,7 @@ import { CreateUsersDto } from "./dto/create-users.dto.js";
 import bcrypt from "bcrypt"
 import { ConfigService } from "@nestjs/config";
 import { ICreateUserResponse } from "./types/types.js";
+import { UserStatus } from '../../generated/prisma/enums.js';
 
 
 @Injectable()
@@ -113,4 +114,22 @@ export class UserService{
 
         return password.join('');
     }
+
+    async updatePassword(userId: number, passwordHash: string) {
+        await this.prisma.user.update({
+          where: {
+            id: userId,
+            status: UserStatus.PENDING,
+            mustChangePassword: true,
+          },
+          data: {
+            passwordHash,
+            mustChangePassword: false,
+            status: UserStatus.ACTIVE,
+          },
+        });
+      
+        return { message: 'Password changed successfully' };
+    }
+    //обновление пароля и статуса пользователя при первой смене пароля
 }
