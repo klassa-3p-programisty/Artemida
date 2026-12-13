@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+CYAN='\033[0;36m'
+YELLOW='\033[0;33m'
+NC='\033[0m'
+
+section() {
+    printf "\n${CYAN}=== %s ===${NC}\n" "$1"
+}
+
+check_service() {
+    if systemctl is-active --quiet "$1"; then
+        printf "%-28s ${GREEN}[ACTIVE]${NC}\n" "$1"
+    else
+        printf "%-28s ${RED}[INACTIVE]${NC}\n" "$1"
+    fi
+}
+
+clear
+
+printf "${CYAN}"
+echo "=========================================="
+echo "       A.R.T.E.M.I.D.A. SERVER STATUS"
+echo "=========================================="
+printf "${NC}"
+
+section "SYSTEM"
+
+echo "Hostname: $(hostname)"
+echo "Date: $(date)"
+echo "OS: $(. /etc/os-release; echo "$PRETTY_NAME")"
+echo "Kernel: $(uname -r)"
+echo "CPU cores: $(nproc)"
+echo "Uptime: $(uptime -p)"
+echo "Load: $(cat /proc/loadavg | cut -d ' ' -f1-3)"
+
+section "MEMORY"
+free -h
+
+section "DISK"
+df -h /
+
+section "SERVICES"
+
+check_service ssh.service
+check_service nginx.service
+check_service docker.service
+check_service fail2ban.service
+check_service ufw.service
+check_service unattended-upgrades.service
+check_service certbot.timer
+check_service artemida-backup.timer
+
+section "FIREWALL"
+ufw status
+
+section "FAIL2BAN"
+fail2ban-client status sshd
+
+section "DOCKER"
+
+docker ps --format \
+"table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+
+docker system df
+
+section "NETWORK"
+ss -tuln
+
+section "HTTPS"
+
+if curl -fsS --max-time 10 \
+    https://artemida.mooo.com/ -o /dev/null; then
+    printf "${GREEN}[OK] Website is responding${NC}\n"
+else
+    printf "${RED}[ERROR] Website unavailable${NC}\n"
+fi
+
+section "SSL CERTIFICATE"
+
+CERT="/etc/letsencrypt/live/artemida.mooo.com/fullchain.pem"
+
+if [ -f "$CERT" ]; then
+    openssl x509 -in "$CERT" -noout -dates
+else
+    printf "${RED}Certificate not found${NC}\n"
+fi
+
+section "BACKUPS"
+
+ls -lht /srv/backups/configs/ | head -n 6
+
+systemctl list-timers artemida-backup.timer --no-pager
+
+section "FAILED SERVICES"
+
+systemctl --failed --no-pager
+
+printf "\n${CYAN}==========================================${NC}\n"
+printf "${GREEN}Status check completed.${NC}\n"

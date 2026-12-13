@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+
 import { AuthApi } from "../api/auth.api";
 
 export const AUTH_KEY = ["auth", "me"];
@@ -16,8 +21,14 @@ export function useLogin() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ login, password }) => AuthApi.login(login, password),
-    onSuccess: (sessionData) => {
+    mutationFn: ({ login, password }) =>
+      AuthApi.login(login, password),
+
+    onSuccess: async (sessionData) => {
+      await queryClient.cancelQueries({
+        queryKey: AUTH_KEY,
+      });
+
       queryClient.setQueryData(AUTH_KEY, sessionData);
     },
   });
@@ -27,21 +38,18 @@ export function useChangePassword() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ currentPassword, newPassword, confirmPassword }) =>
-      AuthApi.changePassword({ currentPassword, newPassword, confirmPassword }),
-    onSuccess: async () => {
-      queryClient.setQueryData(AUTH_KEY, (prev) =>
-        prev
-          ? {
-              ...prev,
-              mustChangePassword: false,
-              user: prev.user
-                ? { ...prev.user, status: "ACTIVE", mustChangePassword: false }
-                : prev.user,
-            }
-          : prev
-      );
+    mutationFn: ({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    }) =>
+      AuthApi.changePassword({
+        currentPassword,
+        newPassword,
+        confirmPassword,
+      }),
 
+    onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: AUTH_KEY,
       });
@@ -54,9 +62,22 @@ export function useLogout() {
 
   return useMutation({
     mutationFn: AuthApi.logout,
-    onSettled: () => {
-      queryClient.clear();
+
+    onSuccess: async () => {
+      await queryClient.cancelQueries();
+
       queryClient.setQueryData(AUTH_KEY, null);
+
+      queryClient.removeQueries({
+        predicate: (query) =>
+          query.queryKey[0] !== "auth" ||
+          query.queryKey[1] !== "me" ||
+          query.queryKey.length !== AUTH_KEY.length,
+      });
     },
   });
 }
+
+// Backward compatibility with Developing
+export const UseSession = useSession;
+export const useChangeInitialPassword = useChangePassword;

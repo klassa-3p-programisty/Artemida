@@ -3,6 +3,7 @@ import { env } from "../../../shared/api/env";
 
 async function parseErrorResponse(res, fallbackMessage) {
   let body = null;
+
   try {
     body = await res.json();
   } catch {
@@ -19,29 +20,38 @@ async function parseErrorResponse(res, fallbackMessage) {
     : String(rawMessage);
 
   const error = new Error(message);
+
   error.status = res.status;
   error.code = body?.error?.code ?? body?.code ?? null;
   error.data = body;
+
   return error;
 }
 
 function normalizeSessionPayload(raw) {
+  if (raw?.success === false) {
+    throw new Error("Authentication request failed");
+  }
+
   const payload =
-    raw && typeof raw === "object" && "data" in raw && raw.data !== null
+    raw && typeof raw === "object" && "data" in raw
       ? raw.data
       : raw;
 
   if (!payload || typeof payload !== "object") {
-    throw new Error("Invalid auth response contract: empty payload");
+    throw new Error(
+      "Invalid auth response contract: empty payload"
+    );
   }
 
   const user = payload.user ?? (payload.id ? payload : null);
+
   const mustChangePassword =
     typeof payload.mustChangePassword === "boolean"
       ? payload.mustChangePassword
       : typeof user?.mustChangePassword === "boolean"
-      ? user.mustChangePassword
-      : null;
+        ? user.mustChangePassword
+        : null;
 
   if (mustChangePassword === null) {
     throw new Error(
@@ -72,6 +82,7 @@ export const AuthApi = {
     }
 
     const raw = await res.json();
+
     return normalizeSessionPayload(raw);
   },
 
@@ -86,32 +97,62 @@ export const AuthApi = {
     });
 
     if (!res.ok) {
-      throw await parseErrorResponse(res, "Incorrect login or password");
+      throw await parseErrorResponse(
+        res,
+        "Incorrect login or password"
+      );
     }
 
     const raw = await res.json();
+
     return normalizeSessionPayload(raw);
   },
 
-  async changePassword({ currentPassword, newPassword, confirmPassword }) {
-    const res = await fetch(`${env.API_URL}${API.auth.changePassword}`, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        currentPassword,
-        newPassword,
-        confirmPassword,
-      }),
-    });
+  async changePassword({
+    currentPassword,
+    newPassword,
+    confirmPassword,
+  }) {
+    const res = await fetch(
+      `${env.API_URL}${API.auth.changePassword}`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          confirmPassword,
+        }),
+      }
+    );
 
     if (!res.ok) {
-      throw await parseErrorResponse(res, "Failed to change password");
+      throw await parseErrorResponse(
+        res,
+        "Failed to change password"
+      );
     }
 
-    return res.json().catch(() => ({ message: "Password changed successfully" }));
+    if (res.status === 204) {
+      return null;
+    }
+
+    return res.json();
+  },
+
+  async changeInitialPassword(
+    currentPassword,
+    newPassword,
+    confirmPassword
+  ) {
+    return AuthApi.changePassword({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
   },
 
   async logout() {

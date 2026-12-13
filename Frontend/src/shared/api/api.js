@@ -4,5 +4,6 @@ export const API = {
     logout: "/auth/logout",
     me: "/auth/me",
     changePassword: "/auth/change-password",
+    passwordRecovery: "/auth/password-recovery",
   },
 };

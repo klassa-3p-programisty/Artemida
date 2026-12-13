@@ -1,9 +1,34 @@
-import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
-import { ApiBadRequestResponse, ApiBody, ApiCookieAuth, ApiCreatedResponse, ApiExtraModels, ApiForbiddenResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse, getSchemaPath } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiExtraModels,
+  ApiForbiddenResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+  getSchemaPath,
+} from '@nestjs/swagger';
+
 import type { Request, Response } from 'express';
+
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { AuthGuard } from './guards/auth.guard.js';
+
+import { PasswordRecoveryDto } from './dto/password-recovery.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { PasswordChangeGuard } from './guards/password.change.guard.js';
 import { AuthSessionDataDto } from './dto/auth.swagger.dto.js';
@@ -57,6 +82,11 @@ export class AuthController {
       role: user.role,
       mustChangePassword: user.mustChangePassword,
     };
+  }
+
+  @Post('password-recovery')
+  async passwordRecovery(@Body() recoveryDto: PasswordRecoveryDto) {
+    return await this.authService.requestPasswordRecovery(recoveryDto);
   }
 
   @Post('logout')
