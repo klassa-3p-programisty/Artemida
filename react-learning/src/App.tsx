@@ -1,51 +1,31 @@
 import {
     BrowserRouter,
     Routes,
-    Route
+    Route,
+    Navigate
 } from "react-router-dom";
 
-import Navigation from "./components/Navigation";
-
-import NotificationsPage from "./pages/NotificationsPage";
-
-
-import NotificationsProvider from "./context/NotificationsProvider";
+import TasksPage from "./pages/TasksPage";
 
 function App() {
-
     return (
-
         <BrowserRouter>
 
-            <NotificationsProvider>
+            <Routes>
 
-                <Navigation />
+                <Route
+                    path="/"
+                    element={<Navigate to="/tasks" replace />}
+                />
 
-                <Routes>
+                <Route
+                    path="/tasks"
+                    element={<TasksPage />}
+                />
 
-                    <Route
-                        path="/"
-                        element={<h1>Home</h1>}
-                    />
-
-                    
-
-                    <Route
-                        path="/notifications"
-                        element={<NotificationsPage />}
-                    />
-
-                    <Route
-                        path="*"
-                        element={<h1>404 - Page not found</h1>}
-                    />
-
-                </Routes>
-
-            </NotificationsProvider>
+            </Routes>
 
         </BrowserRouter>
-
     );
 }
 
