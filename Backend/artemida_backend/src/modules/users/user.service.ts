@@ -6,6 +6,7 @@ import { CreateUsersDto } from "./dto/create-users.dto.js";
 import bcrypt from "bcrypt"
 import { ConfigService } from "@nestjs/config";
 import { ICreateUserResponse } from "./types/types.js";
+import { UserStatus } from '../../generated/prisma/enums.js';
 
 
 @Injectable()
@@ -88,14 +89,14 @@ export class UserService{
         return `${firstNameLeter}${lastNameLetter}${code}`
     }
 
-    private generatePassword(rawLength: number = 12,word: string = '',): string {
+    generatePassword(rawLength: number = 12,word: string = '',): string {
         const length = rawLength + word.length
         if (!Number.isInteger(length) || length < 1) {
             throw new Error('Password length must be a positive integer');
         }
 
         const chars =
-            'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+            'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*_';
 
         const letters = Array.from(word);
         const password: string[] = [];
@@ -113,4 +114,22 @@ export class UserService{
 
         return password.join('');
     }
+
+    async updatePassword(userId: number, passwordHash: string) {
+        await this.prisma.user.update({
+          where: {
+            id: userId,
+            status: UserStatus.PENDING,
+            mustChangePassword: true,
+          },
+          data: {
+            passwordHash,
+            mustChangePassword: false,
+            status: UserStatus.ACTIVE,
+          },
+        });
+      
+        return { message: 'Password changed successfully' };
+    }
+    //обновление пароля и статуса пользователя при первой смене пароля
 }

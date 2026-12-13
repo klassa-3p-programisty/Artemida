@@ -1,9 +1,12 @@
 import { Routes, Route, Navigate } from "react-router";
 
 import { PAGES } from "./pages";
+
 import LoginPage from "../../pages/LoginPage";
 import DashboardPage from "../../pages/DashboardPage";
 import FirstLoginPage from "../../pages/FirstLoginPage";
+import PasswordRecoveryPage from "../../pages/PasswordRecoveryPage";
+
 import ProtectedRoute from "../../features/auth/components/ProtectedRoute";
 
 export function MainRouter() {
@@ -11,12 +14,14 @@ export function MainRouter() {
     <Routes>
       <Route
         path="/"
-        element={<Navigate to={PAGES.login} replace />}
+        element={<Navigate to={PAGES.dashboard} replace />}
       />
 
+      <Route path={PAGES.login} element={<LoginPage />} />
+
       <Route
-        path={PAGES.login}
-        element={<LoginPage />}
+        path={PAGES.passwordRecovery}
+        element={<PasswordRecoveryPage />}
       />
 
       <Route element={<ProtectedRoute />}>
@@ -30,6 +35,11 @@ export function MainRouter() {
           element={<FirstLoginPage />}
         />
       </Route>
+
+      <Route
+        path="*"
+        element={<Navigate to={PAGES.login} replace />}
+      />
     </Routes>
   );
 }
