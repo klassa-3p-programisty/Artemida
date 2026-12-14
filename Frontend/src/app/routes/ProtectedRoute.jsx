@@ -1,9 +1,8 @@
-
 import { Navigate, Outlet } from "react-router";
 import { UseSession } from "../../features/auth/hooks/useAuth";
 import { PAGES } from "./pages";
 
-function ProtectedRoute({ passwordChangeOnly = false }) {
+function ProtectedRoute({ passwordChangeOnly = false, requiredRole }) {
   const { data, isLoading, isError } = UseSession();
 
   if (isLoading) {
@@ -24,6 +23,12 @@ function ProtectedRoute({ passwordChangeOnly = false }) {
 
   if (data.mustChangePassword) {
     return <Navigate to={PAGES.firstLogin} replace />;
+  }
+
+  const userRole = data.role || data.user?.role;
+
+  if (requiredRole && userRole !== requiredRole) {
+    return <Navigate to={PAGES.dashboard} replace />;
   }
 
   return <Outlet />;
