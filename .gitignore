@@ -1,1 +1,3 @@
 Backend/artemida_backend/docker-compose.yaml
+node_modules
+graphify-out
