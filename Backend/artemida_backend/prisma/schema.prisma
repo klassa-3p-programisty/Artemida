@@ -63,9 +63,29 @@ enum PasswordResetStatus {
   COMPLETED
 }
 
-enum CalendarEventType {
+// Retained for pre-API records; never interpreted as shared visibility.
+enum LegacyCalendarEventType {
   PERSONAL
   SCHOOL
+
+  @@map("CalendarEventType")
+}
+
+enum CalendarEventType {
+  LESSON
+  EXAM
+  ASSIGNMENT
+  MEETING
+  HOLIDAY
+  OTHER
+
+  @@map("CalendarEventKind")
+}
+
+enum CalendarEventVisibility {
+  SCHOOL
+  CLASS
+  LEGACY_PRIVATE
 }
 
 enum AuditAction {
@@ -178,6 +198,7 @@ model SchoolClass {
   name        String              @unique
   students    StudentProfile[]
   assignments TeacherAssignment[]
+  calendarEvents CalendarEvent[]
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
   deletedAt   DateTime?
@@ -572,19 +593,29 @@ model UserSession {
 model CalendarEvent {
   id Int @id @default(autoincrement())
 
-  userId Int
-  user   User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdById Int @map("userId")
+  createdBy   User @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
   title       String
   description String?
-  type        CalendarEventType @default(PERSONAL)
-  startsAt    DateTime
-  endsAt      DateTime?
+  // Keep the original value and timestamp columns without rewriting legacy data.
+  legacyType  LegacyCalendarEventType @default(PERSONAL)
+  type        CalendarEventType @default(OTHER)
+  startAt     DateTime @map("startsAt")
+  endAt       DateTime? @map("endsAt")
+  allDay      Boolean @default(false)
+  visibility  CalendarEventVisibility @default(LEGACY_PRIVATE)
+  classId     Int?
+  schoolClass SchoolClass? @relation(fields: [classId], references: [id], onDelete: Restrict)
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
   deletedAt   DateTime?
 
-  @@index([userId, startsAt])
+  @@index([createdById, startAt], map: "CalendarEvent_userId_startsAt_idx")
+  @@index([visibility, deletedAt, startAt])
+  @@index([classId, deletedAt, startAt])
+  @@index([type, startAt])
+  @@index([endAt])
 }
 
 model PasswordResetRequest {
