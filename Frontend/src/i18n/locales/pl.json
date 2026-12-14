@@ -9,6 +9,24 @@
 
   "dashboard": {
     "appName": "ARTEMIDA",
+    "workspace": "Twój obszar roboczy",
+    "studentMenu": {
+      "stats": "Przegląd",
+      "notifications": "Powiadomienia",
+      "newAssignments": "Zadania",
+      "upcomingDeadlines": "Kalendarz",
+      "unreadMessages": "Czaty",
+      "profile": "Mój profil",
+      "myClass": "Moja klasa",
+      "classLabel": "Klasa {name}",
+      "missingClass": "Brak danych o klasie w bieżącej sesji."
+    },
+    "close": "Zamknij",
+    "todayHeading": "Zadanie na dziś",
+    "dueBy": "Termin oddania",
+    "openAssignment": "Otwórz zadanie",
+    "roles": { "STUDENT": "Uczeń", "TEACHER": "Nauczyciel", "ADMIN": "Administrator" },
+    "subtitle": "Każdy dzień przybliża Cię do celu.",
     "navigationLabel": "Nawigacja panelu",
     "studentTitle": "Panel ucznia",
     "studentGreeting": "Dzień dobry, {name}!",
@@ -49,8 +67,8 @@
     "stats": {
       "title": "Podsumowanie",
       "newAssignments": "Nowe zadania",
-      "unreadMessages": "Nieprzeczytane wiadomości",
-      "dueThisWeek": "Terminy w tym tygodniu"
+      "unreadMessages": "Nowe wiadomości",
+      "dueThisWeek": "Terminy na ten tydzień"
     },
     "newAssignments": {
       "title": "Nowe zadania",

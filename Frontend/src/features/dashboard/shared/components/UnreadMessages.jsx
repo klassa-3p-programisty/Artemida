@@ -4,21 +4,12 @@ import '../styles/DashboardList.css'
 // The parent supplies a preview of unread messages for the current user.
 export function UnreadMessages({ status, items = [] }) {
   const labels = messages.dashboard.unreadMessages
-  // Keep the inbox card and its sidebar link visible when inbox data is unavailable.
-  if (status === 'unavailable') {
-    return (
-      <section aria-labelledby="unread-messages-title">
-        <h2 id="unread-messages-title">{labels.title}</h2>
-        <p>{labels.unavailable}</p>
-      </section>
-    )
-  }
-
-
   let content
 
   // Check the request state before showing the empty inbox message.
-  if (status === 'loading') {
+  if (status === 'unavailable') {
+    content = <p>{labels.unavailable}</p>
+  } else if (status === 'loading') {
     content = <p role="status">{labels.loading}</p>
   } else if (status === 'error') {
     content = <p role="alert">{labels.error}</p>
@@ -30,8 +21,17 @@ export function UnreadMessages({ status, items = [] }) {
       <ul>
         {items.map((message) => (
           <li key={message.id}>
-            <strong>{message.senderName}</strong>
-            <p>{message.preview}</p>
+            <span className="message-avatar" aria-hidden="true">
+              {message.senderName?.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('')}
+            </span>
+            <div>
+              <strong>{message.senderName}</strong>
+              <p>{message.preview}</p>
+            </div>
+            <span className="message-meta">
+              {message.timeLabel}
+              <span aria-hidden="true" />
+            </span>
           </li>
         ))}
       </ul>
@@ -40,7 +40,7 @@ export function UnreadMessages({ status, items = [] }) {
 
   // Keep the heading visible while the section changes state.
   return (
-    <section className="dashboard-list" aria-labelledby="unread-messages-title">
+    <section className="dashboard-list dashboard-inbox" aria-labelledby="unread-messages-title">
       <h2 id="unread-messages-title">{labels.title}</h2>
       {content}
     </section>

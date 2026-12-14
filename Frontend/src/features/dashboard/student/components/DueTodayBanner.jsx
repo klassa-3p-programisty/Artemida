@@ -1,3 +1,6 @@
+import arrow from '../../shared/icons/arrow.svg'
+import { DashboardDialog } from '../../shared/components/DashboardDialog'
+import reminder from '../../shared/icons/reminder.svg'
 import { locale, messages } from '../../../../i18n'
 
 const timeZone = 'Europe/Warsaw'
@@ -42,16 +45,33 @@ export function DueTodayBanner({ status, assignments = [], now = new Date() }) {
 
   if (!nearestAssignment) return null
 
+  const labels = messages.dashboard
+  const due = (
+    <time dateTime={nearestAssignment.deadline}>
+      {labels.dueBy} {dayFormatter.format(nearestTime)}, {timeFormatter.format(nearestTime)}
+    </time>
+  )
+
   return (
     <aside className="due-today-banner" aria-labelledby="due-today-title">
+      <span className="dashboard-reminder-icon">
+        <img src={reminder} alt="" width="24" height="24" />
+      </span>
       <div>
-        <h2 id="due-today-title">{messages.dashboard.dueToday}</h2>
-        <p>{nearestAssignment.title} · {nearestAssignment.subjectName}</p>
+        <h2 id="due-today-title">
+          {labels.todayHeading}
+          <span>{labels.dueToday}</span>
+        </h2>
+        <p>{nearestAssignment.title} · {nearestAssignment.subjectName} · {due}</p>
       </div>
-
-      <time dateTime={nearestAssignment.deadline}>
-        {timeFormatter.format(nearestTime)}
-      </time>
+      <DashboardDialog
+        title={nearestAssignment.title}
+        trigger={<>{labels.openAssignment}<img src={arrow} width="20" height="20" alt="" /></>}
+      >
+        <p>{nearestAssignment.subjectName}</p>
+        <p>{due}</p>
+        {nearestAssignment.description && <p>{nearestAssignment.description}</p>}
+      </DashboardDialog>
     </aside>
   )
 }

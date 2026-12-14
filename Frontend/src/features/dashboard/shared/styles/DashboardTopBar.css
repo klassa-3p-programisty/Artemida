@@ -1,47 +1,30 @@
-/* Match the height and border of the green desktop header. */
+/* Preserve the 72px header and 28px desktop inset. */
 .dashboard-topbar {
-  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 64px;
+  box-sizing: border-box;
+  min-height: 72px;
   padding: 8px clamp(16px, 3vw, 28px);
-  border-bottom: 1px solid #e1e6d0;
-  background: #fff;
-  color: #1f2614;
-  font-family: Inter, Arial, sans-serif;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  background: white;
 }
-
-/* Keep the book icon and app name together on small screens. */
 .dashboard-brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 20px;
-  line-height: 24px;
+  font-size: clamp(18px, 5vw, 24px);
+  line-height: 29px;
   letter-spacing: 0.2px;
 }
-
-.dashboard-brand-mark {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: #556b2f;
-  color: #fff;
-}
-
-/* Use the light green avatar from the reference frame. */
+.dashboard-brand-mark, .dashboard-avatar { display: grid; place-items: center; flex: none; }
+.dashboard-brand-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--olive); }
 .dashboard-avatar {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: #e6ebd3;
+  background: var(--sage);
   color: #4a5e26;
-  font-size: 13px;
+  font-size: 16px;
 }

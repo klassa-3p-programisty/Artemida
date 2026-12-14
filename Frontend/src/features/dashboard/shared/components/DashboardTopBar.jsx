@@ -1,3 +1,4 @@
+import logo from '../icons/logo.svg'
 import { messages } from '../../../../i18n'
 import '../styles/DashboardTopBar.css'
 
@@ -11,18 +12,7 @@ export function DashboardTopBar({ user }) {
       <div className="dashboard-brand">
         {/* The open book is decorative. The adjacent text names the app. */}
         <span className="dashboard-brand-mark" aria-hidden="true">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-          >
-            <path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z" />
-            <path d="M12 6v14" />
-          </svg>
+          <img src={logo} alt="" width="22" height="22" />
         </span>
         <span>{messages.dashboard.appName}</span>
       </div>

@@ -13,7 +13,7 @@ export default function DashboardLayout() {
       <DashboardTopBar user={user} />
 
       <div className="dashboard-body">
-        <DashboardSidebar role={role} />
+        <DashboardSidebar role={role} user={user} />
 
         <Outlet context={session} />
       </div>

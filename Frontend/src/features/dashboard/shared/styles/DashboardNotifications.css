@@ -1,45 +1,20 @@
-/* Match the spacing and colors of the other dashboard sections. */
+/* Use the same card surface for loaded, empty and unavailable states. */
 .dashboard-notifications {
   min-width: 0;
   padding: clamp(16px, 3vw, 24px);
-  border: 1px solid #e1e6d0;
-  border-radius: 16px;
-  background: #fff;
-  color: #1f2614;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
-
-.dashboard-notifications h2 {
-  margin: 0 0 16px;
-  font-size: 1.25rem;
-  line-height: 1.3;
-}
-
-/* Use native list markers so long titles wrap under the first word. */
-.dashboard-notifications ul {
-  margin: 0;
-  padding-inline-start: 1.25rem;
-  list-style: disc;
-}
-
-.dashboard-notifications li {
-  padding-block: 8px;
-  line-height: 1.5;
-}
-
-.dashboard-notifications li::marker {
-  color: #556b2f;
-}
-
-/* Give the section's feedback messages their own background. */
-.dashboard-notifications > p {
-  margin: 0;
-  padding: 12px;
-  border-radius: 8px;
-  background: #f3f5ea;
-}
-
-.dashboard-notifications > p[role='alert'] {
-  background: #f1e2e0;
-  color: #702e28;
-}
+.dashboard-notifications h2 { margin: 0 0 12px; font-size: 22px; font-weight: 400; line-height: 26px; }
+.dashboard-notifications ul { list-style: none; padding: 0; margin: 0; }
+.dashboard-notifications li { padding-block: 14px; }
+.dashboard-notifications li:not(:last-child) { border-bottom: 1px solid #eee7d7; }
+.dashboard-notifications li:last-child { padding-bottom: 0; }
+.dashboard-notifications li p { margin: 3px 0 0; color: var(--muted); font-size: 15px; line-height: 19px; }
+.dashboard-notifications > p { padding: 12px; background: #faf6ec; border-radius: 8px; color: var(--secondary); }
+.dashboard-notifications > p[role="alert"] { color: #702e28; background: #f1e2e0; }
+.dashboard-notifications ul { list-style: disc; padding-inline-start: 20px; }
+.dashboard-notifications li::marker { color: var(--olive); }

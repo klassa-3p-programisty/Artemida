@@ -1,3 +1,4 @@
+import dateIcon from '../../shared/icons/date.svg'
 import { locale, messages } from '../../../../i18n'
 import { StatCard } from './StatCard'
 import { NewAssignments } from './NewAssignments'
@@ -30,23 +31,24 @@ export function StudentDashboard({
 }) {
   const labels = messages.dashboard
 
-    // Fall back to the panel title when the profile has no first name.
-    const name = firstName?.trim()
-    const greeting = name
-    ? labels.studentGreeting.replace('{name}', () => name)
-    : labels.studentTitle
-    const today = new Date()
+  // Use the panel title for an incomplete profile.
+  const name = firstName?.trim()
+  const greeting = name ? labels.studentGreeting.replace('{name}', () => name) : labels.studentTitle
+  const today = new Date()
 
 
   return (
     <main className="student-dashboard">
-        {/* Keep the greeting and date together above the summary cards. */}
-        <header className="student-dashboard-heading">
-        <h1>{greeting}</h1>
+      <header className="student-dashboard-heading">
+        <div>
+          <h1>{greeting} <span aria-hidden="true">✦</span></h1>
+          <p>{labels.subtitle}</p>
+        </div>
         <time dateTime={today.toISOString()}>
-            {dashboardDateFormatter.format(today)}
+          <img src={dateIcon} alt="" width="20" height="20" />
+          {dashboardDateFormatter.format(today)}
         </time>
-        </header>
+      </header>
 
 
       {/* Totals can include more items than the previews below. */}
@@ -76,31 +78,14 @@ export function StudentDashboard({
         </dl>
       </section>
 
-        {/* Preview the banner one hour before the sample deadline. */}
-        <DueTodayBanner
-        status={deadlines.status}
-        assignments={deadlines.items}
-        />
+      <DueTodayBanner status={deadlines.status} assignments={deadlines.items} />
 
-        {/* Pair upcoming deadlines with messages, as in the student dashboard design. */}
-        <div className="dashboard-sections">
-        <UpcomingDeadlines
-            status={deadlines.status}
-            assignments={deadlines.items}
-        />
-        <UnreadMessages
-            status={unreadMessages.status}
-            items={unreadMessages.items}
-        />
-        <NewAssignments
-            status={newAssignments.status}
-            assignments={newAssignments.items}
-        />
-        <DashboardNotifications
-            status={notifications.status}
-            notifications={notifications.items}
-        />
-        </div>
+      <div className="dashboard-sections">
+        <UpcomingDeadlines status={deadlines.status} assignments={deadlines.items} />
+        <UnreadMessages status={unreadMessages.status} items={unreadMessages.items} />
+        <NewAssignments status={newAssignments.status} assignments={newAssignments.items} />
+        <DashboardNotifications status={notifications.status} notifications={notifications.items} />
+      </div>
     </main>
   )
 }
