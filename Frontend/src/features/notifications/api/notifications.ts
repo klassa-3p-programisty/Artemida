@@ -8,7 +8,9 @@ import type {
 import {
     getAllowedNotificationLink
 } from "../utils/notificationLinks";
-const API_URL = "http://localhost:3000";
+import { env } from "../../../shared/api/env";
+
+const API_URL = env.API_URL;
 
 const notificationTypeMap: Record<
     BackendNotificationType,

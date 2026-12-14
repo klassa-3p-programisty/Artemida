@@ -1,6 +1,6 @@
-import NotificationItem from "../components/NotificationItem";
+import NotificationItem from "../features/notifications/components/NotificationItem";
 
-import { useNotifications } from "../hooks/useNotifications";
+import { useNotifications } from "../features/notifications/hooks/useNotifications";
 
 import "./NotificationsPage.css";
 
