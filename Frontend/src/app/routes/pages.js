@@ -3,6 +3,7 @@ export const PAGES = {
     firstLogin: "/first-login",
     dashboard: "/dashboard",
     passwordRecovery: "/password-recovery",
+    calendar: "/calendar"
 }
 
 Object.freeze(PAGES);

@@ -8,6 +8,7 @@ import FirstLoginPage from "../../pages/FirstLoginPage";
 import PasswordRecoveryPage from "../../pages/PasswordRecoveryPage";
 
 import ProtectedRoute from "../../features/auth/components/ProtectedRoute";
+import { CalendarPage } from "../../features/calendar";
 
 export function MainRouter() {
   return (
@@ -28,6 +29,11 @@ export function MainRouter() {
         <Route
           path={PAGES.dashboard}
           element={<DashboardPage />}
+        />
+
+        <Route
+          path={PAGES.calendar}
+          element={<CalendarPage />}
         />
 
         <Route
