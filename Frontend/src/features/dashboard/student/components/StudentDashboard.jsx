@@ -1,0 +1,91 @@
+import dateIcon from '../../shared/icons/date.svg'
+import { locale, messages } from '../../../../i18n'
+import { StatCard } from './StatCard'
+import { NewAssignments } from './NewAssignments'
+import { UpcomingDeadlines } from './UpcomingDeadlines'
+import { UnreadMessages } from '../../shared/components/UnreadMessages'
+import { DashboardNotifications } from '../../shared/components/DashboardNotifications'
+import { DueTodayBanner } from './DueTodayBanner'
+import '../styles/DashboardStats.css'
+
+
+// Display the school date using the current interface language.
+const dashboardDateFormatter = new Intl.DateTimeFormat(locale, {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Europe/Warsaw',
+})
+
+
+
+// Each section receives its own status so one failed request can be shown locally.
+export function StudentDashboard({
+  firstName,
+  stats,
+  newAssignments,
+  deadlines,
+  unreadMessages,
+  notifications,
+}) {
+  const labels = messages.dashboard
+
+  // Use the panel title for an incomplete profile.
+  const name = firstName?.trim()
+  const greeting = name ? labels.studentGreeting.replace('{name}', () => name) : labels.studentTitle
+  const today = new Date()
+
+
+  return (
+    <main className="student-dashboard">
+      <header className="student-dashboard-heading">
+        <div>
+          <h1>{greeting} <span aria-hidden="true">✦</span></h1>
+          <p>{labels.subtitle}</p>
+        </div>
+        <time dateTime={today.toISOString()}>
+          <img src={dateIcon} alt="" width="20" height="20" />
+          {dashboardDateFormatter.format(today)}
+        </time>
+      </header>
+
+
+      {/* Totals can include more items than the previews below. */}
+      <section className="dashboard-stats" aria-labelledby="dashboard-stats-title">
+        <h2 id="dashboard-stats-title">{labels.stats.title}</h2>
+
+        <dl className="dashboard-stats-grid">
+            {/* Use separate totals so each card can show the full count. */}
+            <StatCard
+                kind="newAssignments"
+                label={labels.stats.newAssignments}
+                value={stats?.newAssignments ?? '-'}
+                caption={labels.statCaptions.newAssignments}
+            />
+            <StatCard
+                kind="unreadMessages"
+                label={labels.stats.unreadMessages}
+                value={stats?.unreadMessages ?? '-'}
+                caption={labels.statCaptions.unreadMessages}
+            />
+            <StatCard
+                kind="dueThisWeek"
+                label={labels.stats.dueThisWeek}
+                value={stats?.dueThisWeek ?? '-'}
+                caption={labels.statCaptions.dueThisWeek}
+            />
+        </dl>
+      </section>
+
+      <DueTodayBanner status={deadlines.status} assignments={deadlines.items} />
+
+      <div className="dashboard-sections">
+        <UpcomingDeadlines status={deadlines.status} assignments={deadlines.items} />
+        <UnreadMessages status={unreadMessages.status} items={unreadMessages.items} />
+        <NewAssignments status={newAssignments.status} assignments={newAssignments.items} />
+        <DashboardNotifications status={notifications.status} notifications={notifications.items} />
+      </div>
+    </main>
+  )
+}

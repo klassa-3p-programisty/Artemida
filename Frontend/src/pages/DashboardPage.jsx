@@ -1,39 +1,28 @@
-import { useNavigate } from "react-router";
+import { useOutletContext } from "react-router";
+import { StudentDashboardContainer } from "../features/dashboard/student/components/StudentDashboardContainer";
+import { TeacherDashboardContainer } from "../features/dashboard/teacher/components/TeacherDashboardContainer";
+import { AdminDashboardContainer } from "../features/dashboard/admin/components/AdminDashboardContainer";
 
-import { useSession, useLogout } from "../features/auth/hooks/useAuth";
-import { PAGES } from "../app/routes/pages";
+// Render the dashboard corresponding to the authenticated user's role.
+function RoleBasedDashboard({ role, user }) {
+  switch (role) {
+    case "ADMIN":
+      return <AdminDashboardContainer />;
 
-export default function DashboardPage() {
-const { data: session } = useSession();
-const logout = useLogout();
-const navigate = useNavigate();
+    case "TEACHER":
+      return <TeacherDashboardContainer />;
 
-const role = session?.role ?? session?.user?.role;
+    case "STUDENT":
+      return <StudentDashboardContainer firstName={user.name} />;
 
-function handleLogout() {
-logout.mutate(undefined, {
-onSuccess: () => {
-navigate(PAGES.login, { replace: true });
-},
-});
+    default:
+      return null;
+  }
 }
 
-return (
-<main>
-<h1>Artemida</h1>
-<p>You successfully authorized</p>
-<p>Your role: {role}</p>
+// Render the role-specific dashboard using the validated session.
+export default function DashboardPage() {
+  const { role, user } = useOutletContext();
 
-  <button
-    onClick={handleLogout}
-    disabled={logout.isPending}
-  >
-    {logout.isPending ? "Logging out..." : "Log out"}
-  </button>
-
-  {logout.isError && (
-    <p>Failed to end the session on the server. Try again.</p>
-  )}
-</main>
-);
+  return <RoleBasedDashboard role={role} user={user} />;
 }

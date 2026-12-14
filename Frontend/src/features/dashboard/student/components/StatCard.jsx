@@ -1,0 +1,28 @@
+import book from '../../shared/icons/book.svg'
+import message from '../../shared/icons/message.svg'
+import clock from '../../shared/icons/clock.svg'
+
+// Keep icon selection independent of the translated label.
+const statIcons = { newAssignments: book, unreadMessages: message, dueThisWeek: clock }
+
+// Keep the icon with the label and the caption with the value.
+export function StatCard({ kind, label, value, caption }) {
+  return (
+    <div className="dashboard-stat-card">
+      <dt>
+        <span
+          className={`dashboard-stat-icon dashboard-stat-icon--${kind}`}
+          aria-hidden="true"
+        >
+          <img src={statIcons[kind]} width="24" height="24" alt="" />
+        </span>
+        {label}
+      </dt>
+
+      <dd>
+        <span className="dashboard-stat-value">{value}</span>
+        <span className="dashboard-stat-caption">{caption}</span>
+      </dd>
+    </div>
+  )
+}

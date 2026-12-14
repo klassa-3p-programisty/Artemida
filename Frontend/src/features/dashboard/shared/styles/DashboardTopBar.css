@@ -1,0 +1,30 @@
+/* Preserve the 72px header and 28px desktop inset. */
+.dashboard-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 72px;
+  padding: 8px clamp(16px, 3vw, 28px);
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  background: white;
+}
+.dashboard-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(18px, 5vw, 24px);
+  line-height: 29px;
+  letter-spacing: 0.2px;
+}
+.dashboard-brand-mark, .dashboard-avatar { display: grid; place-items: center; flex: none; }
+.dashboard-brand-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--olive); }
+.dashboard-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sage);
+  color: #4a5e26;
+  font-size: 16px;
+}
