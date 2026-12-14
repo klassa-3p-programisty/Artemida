@@ -1,5 +1,8 @@
 {
     "dashboardSession": {
+    "logout": "Wyloguj się",
+    "loggingOut": "Wylogowywanie…",
+    "logoutError": "Nie udało się wylogować. Spróbuj ponownie.",
     "loading": "Sprawdzanie sesji…",
     "signedOut": "Zaloguj się, aby otworzyć panel.",
     "error": "Nie udało się sprawdzić sesji. Odśwież stronę, aby spróbować ponownie.",

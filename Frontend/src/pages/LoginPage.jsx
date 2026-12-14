@@ -1,7 +1,7 @@
 import styles from "./styles/LoginPage.module.css";
 import { PasswordInput } from "../features/auth/components/PasswordInput";
 import { useLogin } from "../features/auth/hooks/useAuth";
-import { useNavigate } from "react-router";
+import { Link , useNavigate } from "react-router";
 import { PAGES } from "../app/routes/pages";
 import { useState } from "react";
 
@@ -17,23 +17,30 @@ function LoginPage() {
     if (isCredentialsError) setIsCredentialsError(false);
   };
 
-  const handleSumbit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (login.isPending) return;
 
     const formData = new FormData(e.currentTarget);
-    const userLogin = formData.get("login");
-    const password = formData.get("password");
+    const userLogin = String(formData.get("login") || "").trim();
+    const password = String(formData.get("password") || "").trim();
+
+    if (!userLogin || !password) {
+      setErrorMessage("Enter login and password");
+      setIsCredentialsError(true);
+      return;
+    }
+
     try {
-      const data = await login.mutateAsync({
+      const session = await login.mutateAsync({
         login: userLogin,
         password,
       });
 
-      if (data?.mustChangePassword) {
-        navigate(PAGES.firstLogin);
+      if (session.mustChangePassword) {
+        navigate(PAGES.firstLogin, { replace: true });
       } else {
-        navigate(PAGES.dashboard);
+        navigate(PAGES.dashboard, { replace: true });
       }
     } catch (error) {
       if (!error.status) {
@@ -41,10 +48,12 @@ function LoginPage() {
       } else if (error.status === 401) {
         setErrorMessage("Incorrect login or password");
         setIsCredentialsError(true);
+      } else if (error.status === 403) {
+        setErrorMessage(error.message || "Account is not active");
       } else if (error.status === 429) {
         setErrorMessage("Too many attempts. Try again later.");
       } else {
-        setErrorMessage("Server error. Try again later.");
+        setErrorMessage(error.message || "Server error. Try again later.");
       }
     }
   };
@@ -97,7 +106,8 @@ function LoginPage() {
 
           <article className={styles.formArticle}>
             <form
-              onSubmit={handleSumbit}
+              method="POST"
+              onSubmit={handleSubmit}
               onChange={clearErrors}
               className={styles.form}
               aria-label="Sign in form"
@@ -119,6 +129,9 @@ function LoginPage() {
                     type="text"
                     autoComplete="username"
                     required
+                    onBlur={(e) => {
+                      e.target.value = e.target.value.trim();
+                    }}
                     className={`${styles.input} ${isCredentialsError ? styles.inputError : ""}`}
                   />
                 </div>
@@ -139,9 +152,9 @@ function LoginPage() {
               )}
 
               <div className={styles.forgotWrapper}>
-                <a href="#forgot-password" className={styles.forgotLink}>
+                <Link to={PAGES.passwordRecovery} className={styles.forgotLink}>
                   Forgot password?
-                </a>
+                </Link>
               </div>
 
               <button

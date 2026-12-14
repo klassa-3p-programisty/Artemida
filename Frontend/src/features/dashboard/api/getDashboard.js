@@ -1,8 +1,8 @@
-const apiUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+import { env } from '../../../shared/api/env'
 
 // Fetch the dashboard for the signed-in user and return its role-specific data.
 export async function getDashboard({ signal } = {}) {
-  const response = await fetch(`${apiUrl}/dashboard`, {
+  const response = await fetch(`${env.API_URL}/dashboard`, {
     credentials: 'include',
     signal,
   })
