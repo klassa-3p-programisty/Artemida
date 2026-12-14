@@ -2,7 +2,7 @@
 
 [Manual index](../README.md)
 
-These are the six scripts extracted from `artemida-server-tools.txt`, the final server export. No script logic has been changed. Surrounding blank separator lines were removed; a terminal newline is retained. All six pass offline `bash -n`. SHA-256 checksums identify these packaged copies, not a separately verified live-server hash.
+These six scripts originated in the final server export. `artemida-deploy` is now the reviewed v2.0.1 candidate with bounded builds, signal cleanup and lock handling; the other five retain the exported logic. See [Deploy Manager](../deploy-manager.md) for the incident audit, regression tests and controlled installation/recovery procedure. Checksums identify packaged copies, not separately verified live-server files.
 
 | File | Mode on VPS | Documentation |
 | --- | --- | --- |
@@ -23,4 +23,4 @@ sha256sum -c SHA256SUMS
 for script in artemida-*; do bash -n "$script" || exit 1; done
 ```
 
-A successful syntax check does not validate runtime behavior. Known bugs are intentionally documented rather than patched in these source copies; see [validation](../validation.md).
+A successful syntax check does not validate runtime behavior. Run the deploy-manager regressions under `tests/` only in an explicitly opted-in disposable Linux container. External Docker/systemd commands are test doubles; Bash, GNU timeout, process groups and flock are real. This is separate from real Docker image build/startup checks. See [validation](../validation.md) for the scope of earlier operator records.
