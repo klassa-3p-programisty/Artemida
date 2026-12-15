@@ -15,13 +15,15 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "db:seed:demo": "prisma db execute --file prisma/seeds/artemida_demo_seed.sql",
+    "db:seed:classes": "node --env-file-if-exists=.env prisma/seeds/classes-subjects.seed.mjs",
     "lint": "oxlint src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "npm run build && vitest run --config ./vitest.config.e2e.ts",
-    "test:calendar": "npm run build && vitest run --config ./vitest.config.e2e.ts test/calendar.e2e-spec.ts"
+    "test:calendar": "npm run build && vitest run --config ./vitest.config.e2e.ts test/calendar.e2e-spec.ts",
+    "test:classes": "npm run build && vitest run --config ./vitest.config.e2e.ts test/classes-subjects.e2e-spec.ts"
   },
   "dependencies": {
     "@nestjs/axios": "^12.0.1",
