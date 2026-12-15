@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prismaORM/prisma.service.js";
 import { CreateUserDto } from "./dto/create-user.dto.js";
 import { randomInt } from 'node:crypto';
@@ -6,6 +6,7 @@ import { CreateUsersDto } from "./dto/create-users.dto.js";
 import bcrypt from "bcrypt"
 import { ConfigService } from "@nestjs/config";
 import { ICreateUserResponse } from "./types/types.js";
+import { Role } from '../../generated/prisma/enums.js';
 
 
 @Injectable()
@@ -112,5 +113,115 @@ export class UserService{
         }
 
         return password.join('');
+    }
+
+    async getMyProfile(userId: number) {
+    const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+        id: true,
+        name: true,
+        surname: true,
+        login: true,
+        email: true,
+        role: true,
+        description: true,
+        profileImageUrl: true,
+        studentProfile: {
+            select: { student_class: { select: { id: true, name: true } } },
+        },
+        teacherProfile: {
+            select: {
+            specialization: true,
+            assignments: {
+                select: { subject: { select: { id: true, name: true } } },
+            },
+            },
+        },
+        },
+    });
+
+    if (!user) {
+        throw new NotFoundException('User not found');
+    }
+
+    const base = {
+        id: user.id,
+        name: user.name,
+        surname: user.surname,
+        login: user.login,
+        email: user.email,
+        role: user.role,
+        description: user.description,
+    };
+
+    if (user.role === Role.STUDENT) {
+        return {
+        ...base,
+        class: user.studentProfile?.student_class ?? null,
+        };
+    }
+
+    if (user.role === Role.TEACHER) {
+        const subjects = new Map(
+        (user.teacherProfile?.assignments ?? []).map((a) => [a.subject.id, a.subject]),
+        );
+
+        return {
+        ...base,
+        profileImageUrl: user.profileImageUrl,
+        specialization: user.teacherProfile?.specialization ?? null,
+        subjects: [...subjects.values()],
+        };
+    }
+
+    return { ...base, profileImageUrl: user.profileImageUrl };
+    }
+
+    async getTeacherProfile(teacherUserId: number, viewerRole: Role) {
+        const user = await this.prisma.user.findFirst({
+        where: { id: teacherUserId, role: Role.TEACHER },  
+        select: {
+        id: true,
+        name: true,
+        surname: true,
+        description: true,
+        profileImageUrl: true,
+        login: true,
+        email: true,
+        teacherProfile: {
+            select: {
+            specialization: true,
+            assignments: {
+                select: { subject: { select: { id: true, name: true } } },
+            },
+            },
+        },
+        },
+    });
+
+    if (!user) {
+        throw new NotFoundException('Teacher not found');
+    }
+
+    const subjects = new Map(
+        (user.teacherProfile?.assignments ?? []).map((a) => [a.subject.id, a.subject]),
+    );
+
+    const publicData = {
+        id: user.id,
+        name: user.name,
+        surname: user.surname,
+        description: user.description,
+        profileImageUrl: user.profileImageUrl,
+        specialization: user.teacherProfile?.specialization ?? null,
+        subjects: [...subjects.values()],
+    };
+
+    if (viewerRole === Role.ADMIN) {
+        return { ...publicData, login: user.login, email: user.email };
+    }
+
+    return publicData;
     }
 }
