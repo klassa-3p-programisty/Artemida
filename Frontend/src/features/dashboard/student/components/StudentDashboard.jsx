@@ -6,6 +6,7 @@ import { UpcomingDeadlines } from './UpcomingDeadlines'
 import { UnreadMessages } from '../../shared/components/UnreadMessages'
 import { DashboardNotifications } from '../../shared/components/DashboardNotifications'
 import { DueTodayBanner } from './DueTodayBanner'
+import { countDueThisWeek } from '../countDueThisWeek'
 import '../styles/DashboardStats.css'
 
 
@@ -23,7 +24,6 @@ const dashboardDateFormatter = new Intl.DateTimeFormat(locale, {
 // Each section receives its own status so one failed request can be shown locally.
 export function StudentDashboard({
   firstName,
-  stats,
   newAssignments,
   deadlines,
   unreadMessages,
@@ -35,6 +35,13 @@ export function StudentDashboard({
   const name = firstName?.trim()
   const greeting = name ? labels.studentGreeting.replace('{name}', () => name) : labels.studentTitle
   const today = new Date()
+
+  // Count only loaded previews. Missing data must stay distinct from an empty list.
+  const stats = {
+    newAssignments: newAssignments.status === 'ready' ? newAssignments.items.length : '-',
+    unreadMessages: unreadMessages.status === 'ready' ? unreadMessages.items.length : '-',
+    dueThisWeek: deadlines.status === 'ready' ? countDueThisWeek(deadlines.items, today) : '-',
+  }
 
 
   return (
@@ -51,34 +58,32 @@ export function StudentDashboard({
       </header>
 
 
-      {/* Totals can include more items than the previews below. */}
       <section className="dashboard-stats" aria-labelledby="dashboard-stats-title">
         <h2 id="dashboard-stats-title">{labels.stats.title}</h2>
 
         <dl className="dashboard-stats-grid">
-            {/* Use separate totals so each card can show the full count. */}
             <StatCard
                 kind="newAssignments"
                 label={labels.stats.newAssignments}
-                value={stats?.newAssignments ?? '-'}
+                value={stats.newAssignments}
                 caption={labels.statCaptions.newAssignments}
             />
             <StatCard
                 kind="unreadMessages"
                 label={labels.stats.unreadMessages}
-                value={stats?.unreadMessages ?? '-'}
+                value={stats.unreadMessages}
                 caption={labels.statCaptions.unreadMessages}
             />
             <StatCard
                 kind="dueThisWeek"
                 label={labels.stats.dueThisWeek}
-                value={stats?.dueThisWeek ?? '-'}
+                value={stats.dueThisWeek}
                 caption={labels.statCaptions.dueThisWeek}
             />
         </dl>
       </section>
 
-      <DueTodayBanner status={deadlines.status} assignments={deadlines.items} />
+      <DueTodayBanner status={deadlines.status} assignments={deadlines.items} now={today} />
 
       <div className="dashboard-sections">
         <UpcomingDeadlines status={deadlines.status} assignments={deadlines.items} />
