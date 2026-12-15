@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-
 import { calendarMessages as t } from "../calendar.messages";
 import {
   buildMonthGrid,
+  formatDayTitle,
   formatMonthTitle,
   getDateKeyInZone,
   getGridRange,
@@ -15,16 +15,26 @@ import {
 } from "../calendarDates";
 import { useCalendarAssignments } from "../hooks/useCalendarAssignments";
 import styles from "../Calendar.module.css";
-import AssignmentList from "./AssignmentList";
+import AssignmentModal from "./AssignmentModal";
+import AssignmentPanel from "./AssignmentPanel";
 import CalendarGrid from "./CalendarGrid";
 import CalendarHeader from "./CalendarHeader";
-import DayAssignmentsDialog from "./DayAssignmentsDialog";
+import { CalendarIcon } from "./Icons";
 
-// getAssignmentHref(assignment) is optional: pass it once the task page route exists.
-export default function CalendarPage({ getAssignmentHref }) {
+const MONTH_SCOPE = "month";
+
+// Both props are optional:
+//   getAssignmentHref(assignment) - task page route, once it exists;
+//   onUploadWork(file)           - submit handler, once the submissions API exists.
+export default function CalendarPage({ getAssignmentHref, onUploadWork }) {
   const [todayKey] = useState(getTodayKey);
   const [month, setMonth] = useState(() => getMonthFromKey(todayKey));
-  const [selectedKey, setSelectedKey] = useState(null);
+  // Assignment picked by the user; until then the card shows today's first one.
+  const [picked, setPicked] = useState(null);
+  // null = details card, "month" = all homeworks of the month, "YYYY-MM-DD" = one day.
+  const [listScope, setListScope] = useState(null);
+  // Assignment shown in the details modal.
+  const [opened, setOpened] = useState(null);
 
   const cells = useMemo(() => buildMonthGrid(month), [month]);
   const { from, to } = getGridRange(cells);
@@ -40,15 +50,38 @@ export default function CalendarPage({ getAssignmentHref }) {
     [data, month],
   );
 
-  function showMonth(nextMonth) {
-    setMonth(nextMonth);
-    setSelectedKey(null);
+  const selected = picked ?? assignmentsByDay[todayKey]?.[0] ?? null;
+
+  let list = null;
+  let listTitle = "";
+  if (listScope === MONTH_SCOPE) {
+    list = monthAssignments;
+    listTitle = t.allInMonth(formatMonthTitle(month));
+  } else if (listScope) {
+    list = assignmentsByDay[listScope] ?? [];
+    listTitle = formatDayTitle(listScope);
   }
 
-  let content;
+  function showMonth(nextMonth) {
+    setMonth(nextMonth);
+    setListScope((scope) => (scope === MONTH_SCOPE ? scope : null));
+  }
+
+  function selectAssignment(assignment) {
+    setPicked(assignment);
+    setListScope(null);
+  }
+
+  function goToToday() {
+    setMonth(getMonthFromKey(getTodayKey()));
+    setPicked(null);
+    setListScope(null);
+  }
+
+  let body;
 
   if (isError) {
-    content = (
+    body = (
       <div className={styles.status} role="alert">
         <p>{error?.status === 403 ? t.forbidden : t.error}</p>
         {error?.status !== 403 && (
@@ -59,54 +92,69 @@ export default function CalendarPage({ getAssignmentHref }) {
       </div>
     );
   } else if (isPending) {
-    content = (
+    body = (
       <p className={styles.status} role="status">
         {t.loading}
       </p>
     );
   } else {
-    content = (
-      <>
-        <CalendarGrid
-          cells={cells}
-          todayKey={todayKey}
-          assignmentsByDay={assignmentsByDay}
-          onSelectDay={setSelectedKey}
-        />
-        <section className={styles.monthList} aria-labelledby="calendar-month-list-title">
-          <h2 id="calendar-month-list-title" className={styles.sectionTitle}>
-            {t.monthListTitle}
-          </h2>
-          {monthAssignments.length > 0 ? (
-            <AssignmentList
-              assignments={monthAssignments}
-              getAssignmentHref={getAssignmentHref}
-              showDate
-            />
-          ) : (
-            <p>{t.monthEmpty}</p>
-          )}
-        </section>
-      </>
+    body = (
+      <CalendarGrid
+        cells={cells}
+        todayKey={todayKey}
+        assignmentsByDay={assignmentsByDay}
+        selectedId={selected?.id}
+        onSelectAssignment={selectAssignment}
+        onShowDay={setListScope}
+      />
     );
   }
 
   return (
-    <main className={styles.page} aria-busy={isPlaceholderData}>
-      <h1 className={styles.title}>{t.title}</h1>
-      <CalendarHeader
-        title={formatMonthTitle(month)}
-        onPrevious={() => showMonth(shiftMonth(month, -1))}
-        onNext={() => showMonth(shiftMonth(month, 1))}
-        onToday={() => showMonth(getMonthFromKey(getTodayKey()))}
-      />
-      {content}
-      <DayAssignmentsDialog
-        dateKey={selectedKey}
-        assignments={selectedKey ? (assignmentsByDay[selectedKey] ?? []) : []}
-        onClose={() => setSelectedKey(null)}
-        getAssignmentHref={getAssignmentHref}
-      />
+    <main className={styles.page}>
+      <header className={styles.pageHeader}>
+        <div>
+          <h1 className={styles.title}>{t.title}</h1>
+          <p className={styles.subtitle}>{t.subtitle}</p>
+        </div>
+        <p className={styles.todayDate}>
+          <CalendarIcon />
+          <time dateTime={todayKey}>{formatDayTitle(todayKey)}</time>
+        </p>
+      </header>
+
+      <div className={styles.layout}>
+        <section className={styles.card} aria-busy={isPlaceholderData}>
+          <CalendarHeader
+            title={formatMonthTitle(month)}
+            isListOpen={listScope === MONTH_SCOPE}
+            onPrevious={() => showMonth(shiftMonth(month, -1))}
+            onNext={() => showMonth(shiftMonth(month, 1))}
+            onToday={goToToday}
+            onToggleList={() => setListScope((scope) => (scope === MONTH_SCOPE ? null : MONTH_SCOPE))}
+          />
+          {body}
+        </section>
+
+        <AssignmentPanel
+          assignment={selected}
+          todayKey={todayKey}
+          list={list}
+          listTitle={listTitle}
+          onSelect={selectAssignment}
+          onOpen={setOpened}
+        />
+      </div>
+
+      {opened && (
+        <AssignmentModal
+          assignment={opened}
+          todayKey={todayKey}
+          href={getAssignmentHref?.(opened)}
+          onUploadWork={onUploadWork}
+          onClose={() => setOpened(null)}
+        />
+      )}
     </main>
   );
 }

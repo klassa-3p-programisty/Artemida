@@ -1,121 +1,196 @@
 /* Scoped by CSS Modules: nothing here leaks into other pages or branches.
-   Colors follow the dashboard palette (olive on a light green-grey). */
+   Palette and spacing follow the Figma "Calendar" screen. */
 .page {
-  --calendar-ink: #1f2614;
-  --calendar-text: #353d25;
-  --calendar-muted: #6b7356;
-  --calendar-accent: #556b2f;
-  --calendar-border: #e1e6d0;
-  --calendar-surface: #f9faf4;
-  --calendar-hover: #e6ebd3;
+  --cal-bg: #eceee1;
+  --cal-surface: #f6f7ee;
+  --cal-head: #eff1e5;
+  --cal-today: #e1e7cf;
+  --cal-soft: #dde5c8;
+  --cal-border: #e3e7d6;
+  --cal-ink: #1f2614;
+  --cal-text: #353d25;
+  --cal-muted: #636b4f;
+  --cal-faded: #b4baa3;
+  --cal-accent: #536b2e;
+  --cal-accent-strong: #46592a;
 
   box-sizing: border-box;
-  max-width: 72rem;
-  margin: 0 auto;
+  min-height: 100vh;
   padding: 24px;
-  color: var(--calendar-text);
+  background: var(--cal-bg);
+  color: var(--cal-text);
   font-family: Inter, Arial, sans-serif;
 }
 
-.title {
-  margin: 0 0 16px;
-  color: var(--calendar-ink);
-  font-size: 1.5rem;
+/* Page heading */
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
-.header {
+.title {
+  margin: 0 0 4px;
+  color: var(--cal-ink);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--cal-muted);
+  font-size: 0.9375rem;
+}
+
+.todayDate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: var(--cal-muted);
+  font-size: 0.9375rem;
+}
+
+/* Two columns: calendar card + details card */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18.5rem;
+  gap: 18px;
+  align-items: start;
+}
+
+.card,
+.panel {
+  border: 1px solid var(--cal-border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.card {
+  overflow: hidden;
+}
+
+/* Calendar card header */
+.cardHeader {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  padding: 14px 16px;
 }
 
-.monthTitle {
-  margin: 0;
-  color: var(--calendar-ink);
-  font-size: 1.25rem;
-}
-
-.monthTitle::first-letter,
-.dialogTitle::first-letter {
-  text-transform: uppercase;
-}
-
-.controls {
+.monthNav,
+.actions {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
+.monthTitle {
+  margin: 0 0 0 8px;
+  color: var(--cal-ink);
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.iconButton,
 .button {
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--calendar-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border: 1px solid var(--cal-border);
   border-radius: 8px;
   background: #fff;
-  color: var(--calendar-ink);
+  color: var(--cal-ink);
   font: inherit;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 
-.button:hover,
-.dayButton:hover {
-  background: var(--calendar-hover);
+.iconButton {
+  width: 36px;
 }
 
+.button {
+  padding: 0 14px;
+}
+
+.iconButton:hover,
+.button:hover {
+  background: var(--cal-head);
+}
+
+.buttonSoft {
+  border-color: var(--cal-soft);
+  background: var(--cal-soft);
+  color: var(--cal-accent-strong);
+}
+
+.buttonSoft:hover {
+  background: #d3dcbb;
+}
+
+.buttonActive,
+.buttonActive:hover {
+  border-color: var(--cal-accent);
+  background: var(--cal-accent);
+  color: #fff;
+}
+
+.iconButton:focus-visible,
 .button:focus-visible,
-.dayButton:focus-visible,
-.assignmentLink:focus-visible {
-  outline: 2px solid var(--calendar-accent);
+.chip:focus-visible,
+.chipMore:focus-visible,
+.assignmentRow:focus-visible,
+.openButton:focus-visible {
+  outline: 2px solid var(--cal-accent);
   outline-offset: 2px;
 }
 
 .status {
-  padding: 24px 0;
+  padding: 32px 16px;
 }
 
-/* Month grid: 7 columns, borders drawn by the cells so there is no double line. */
+/* Month grid: only the weeks of the month, borders drawn by the cells. */
 .weekdays,
 .grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   margin: 0;
   padding: 0;
-  border: 1px solid var(--calendar-border);
   list-style: none;
 }
 
 .weekdays {
-  border-bottom: 0;
-  border-radius: 8px 8px 0 0;
-  background: var(--calendar-surface);
+  border-top: 1px solid var(--cal-border);
+  border-bottom: 1px solid var(--cal-border);
+  background: var(--cal-head);
 }
 
 .weekdays li {
-  padding: 8px;
-  color: var(--calendar-muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  text-align: center;
+  padding: 10px 0 10px 12px;
+  color: var(--cal-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .weekdays abbr {
   text-decoration: none;
 }
 
-.grid {
-  overflow: hidden;
-  border-radius: 0 0 8px 8px;
-}
-
 .day {
-  position: relative;
   box-sizing: border-box;
-  min-height: 96px;
-  border-right: 1px solid var(--calendar-border);
-  border-bottom: 1px solid var(--calendar-border);
+  min-height: 84px;
+  border-right: 1px solid var(--cal-border);
+  border-bottom: 1px solid var(--cal-border);
   background: #fff;
 }
 
@@ -128,96 +203,205 @@
 }
 
 .dayOutside {
-  background: var(--calendar-surface);
-  color: var(--calendar-muted);
+  background: var(--cal-surface);
+}
+
+.dayOutside .dayNumber {
+  color: var(--cal-faded);
+}
+
+.dayToday {
+  background: var(--cal-today);
 }
 
 .dayNumber {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 28px;
-  height: 28px;
-  margin: 6px;
+  min-width: 24px;
+  height: 24px;
+  margin: 8px 0 4px 8px;
   border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  color: var(--cal-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .dayToday .dayNumber {
-  background: var(--calendar-accent);
+  background: var(--cal-accent);
   color: #fff;
 }
 
-.dayButton {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  height: 100%;
-  min-height: 96px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.count {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  box-sizing: border-box;
-  min-width: 22px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--calendar-accent);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-align: center;
-}
-
+/* Assignment chips inside a day */
 .chips {
   display: grid;
-  gap: 2px;
-  box-sizing: border-box;
-  width: 100%;
+  gap: 3px;
   padding: 0 6px 6px;
 }
 
 .chip,
 .chipMore {
+  box-sizing: border-box;
   display: block;
+  width: 100%;
+  height: 20px;
+  padding: 0 8px;
   overflow: hidden;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  line-height: 1.3;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.chip {
-  background: var(--calendar-hover);
-  color: var(--calendar-ink);
+.chipSelected {
+  box-shadow: 0 0 0 2px var(--cal-accent);
 }
 
 .chipMore {
-  color: var(--calendar-muted);
+  background: transparent;
+  color: var(--cal-muted);
 }
 
-/* Assignment lists (whole month and one day). */
-.monthList {
-  margin-top: 32px;
+.chipMore:hover {
+  background: var(--cal-head);
 }
 
-.sectionTitle {
+/* Status colors: chips, badge and list pills */
+.toneDone {
+  background: #dcebd9;
+  color: #3f6b3b;
+}
+
+.toneToday {
+  background: #fbe8cb;
+  color: #a5560f;
+}
+
+.toneOverdue {
+  background: #f6dada;
+  color: #a83232;
+}
+
+.toneUpcoming {
+  background: #e1e7cf;
+  color: #3f4b24;
+}
+
+/* Right card */
+.panel {
+  padding: 20px;
+}
+
+.panelTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.panelDay {
+  color: var(--cal-muted);
+  font-size: 0.8125rem;
+}
+
+.panelTitle {
+  margin: 16px 0 0;
+  padding-bottom: 16px;
+  color: var(--cal-ink);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  margin: 0;
+  border-top: 1px solid var(--cal-border);
+}
+
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cal-border);
+  font-size: 0.875rem;
+}
+
+.fact:last-child {
+  border-bottom: 0;
+}
+
+.fact dt {
+  color: var(--cal-muted);
+}
+
+.fact dd {
+  margin: 0;
+  color: var(--cal-ink);
+  font-weight: 500;
+  text-align: right;
+}
+
+.fact dd.factUrgent {
+  color: #c0392b;
+}
+
+.panelText {
+  margin: 12px 0 16px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.openButton {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--cal-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.openButton:hover {
+  background: var(--cal-accent-strong);
+}
+
+.openButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Assignment list inside the right card */
+.panelListTitle {
   margin: 0 0 12px;
-  color: var(--calendar-ink);
-  font-size: 1.125rem;
+  color: var(--cal-ink);
+  font-size: 1.0625rem;
+  font-weight: 500;
 }
 
 .assignmentList {
@@ -228,116 +412,353 @@
   list-style: none;
 }
 
-.assignment {
-  padding: 12px 14px;
-  border: 1px solid var(--calendar-border);
-  border-radius: 8px;
+.assignmentRow {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--cal-border);
+  border-radius: 10px;
   background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.assignmentHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+.assignmentRow:hover {
+  background: var(--cal-head);
 }
 
-.assignmentTitle {
-  color: var(--calendar-ink);
-  overflow-wrap: anywhere;
-}
-
-.assignmentTime {
-  flex-shrink: 0;
-  color: var(--calendar-muted);
-  font-size: 0.875rem;
-}
-
-.assignmentSubject,
-.assignmentDescription {
-  margin: 4px 0 0;
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
-
-.assignmentSubject {
-  color: var(--calendar-accent);
-  font-weight: 600;
-}
-
-.assignmentLink {
-  display: inline-block;
-  margin-top: 8px;
-  color: var(--calendar-accent);
-  font-weight: 600;
-}
-
-/* Day details dialog. */
-.dialog {
-  box-sizing: border-box;
-  width: min(32rem, calc(100vw - 32px));
-  max-height: calc(100vh - 64px);
-  padding: 0;
-  overflow: auto;
-  border: 1px solid var(--calendar-border);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--calendar-text);
-  font-family: Inter, Arial, sans-serif;
-}
-
-.dialog::backdrop {
-  background: rgba(31, 38, 20, 0.45);
-}
-
-.dialogBody {
-  padding: 16px 20px 20px;
-}
-
-.dialogHeader {
+.rowHead {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 8px;
 }
 
-.dialogTitle {
-  margin: 0;
-  color: var(--calendar-ink);
-  font-size: 1.125rem;
+.rowTitle {
+  color: var(--cal-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-/* Narrow screens: keep the grid, show only the count instead of titles. */
+.rowMeta {
+  color: var(--cal-muted);
+  font-size: 0.8125rem;
+}
+
+.pill {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+/* Tablet: the details card goes under the calendar. */
+@media (max-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phone: titles do not fit in a cell, so chips become thin colored bars. */
 @media (max-width: 48rem) {
   .page {
     padding: 12px;
   }
 
-  .day,
-  .dayButton {
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .day {
     min-height: 56px;
   }
 
   .dayNumber {
-    min-width: 24px;
-    height: 24px;
-    margin: 4px;
-    font-size: 0.8125rem;
-  }
-
-  .chips {
-    display: none;
-  }
-
-  .count {
-    top: auto;
-    right: 4px;
-    bottom: 4px;
+    margin: 4px 0 2px 4px;
+    font-size: 0.75rem;
   }
 
   .weekdays li {
-    padding: 6px 2px;
-    font-size: 0.75rem;
+    padding: 8px 0 8px 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .chips {
+    padding: 0 4px 4px;
+  }
+
+  .chip {
+    height: 6px;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+  }
+
+  .chipMore {
+    height: 14px;
+    padding: 0;
+    font-size: 0.625rem;
+    line-height: 14px;
+  }
+}
+
+/* Assignment modal (native <dialog>) */
+.modal {
+  box-sizing: border-box;
+  width: min(28.75rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--cal-border);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--cal-text);
+  box-shadow: 0 24px 60px rgba(31, 38, 20, 0.3);
+}
+
+.modal::backdrop {
+  background: rgba(74, 82, 62, 0.6);
+}
+
+.modalBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+}
+
+.modalTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.badgeWithIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.modalHead {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--cal-border);
+}
+
+.modalTitle {
+  margin: 0;
+  color: var(--cal-ink);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.modalMeta {
+  margin: 6px 0 0;
+  color: var(--cal-muted);
+  font-size: 0.875rem;
+}
+
+.modalFacts {
+  border-top: 0;
+}
+
+.modalText {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--cal-border);
+  border-radius: 10px;
+}
+
+.fileBadge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #f4dede;
+  color: #b4413a;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.fileBadgeOther {
+  background: var(--cal-soft);
+  color: var(--cal-accent-strong);
+}
+
+.fileInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fileName {
+  overflow: hidden;
+  color: var(--cal-ink);
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileSize {
+  color: var(--cal-muted);
+  font-size: 0.8125rem;
+}
+
+.fileDownload {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--cal-muted);
+}
+
+.fileDownload:hover {
+  background: var(--cal-head);
+  color: var(--cal-ink);
+}
+
+.fileDownload:focus-visible {
+  outline: 2px solid var(--cal-accent);
+  outline-offset: 2px;
+}
+
+.upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px dashed #c9d2b0;
+  border-radius: 12px;
+  background: #f3f5e8;
+  cursor: pointer;
+}
+
+.upload:hover {
+  background: #edf0df;
+}
+
+.upload:focus-within {
+  outline: 2px solid var(--cal-accent);
+  outline-offset: 2px;
+}
+
+.uploadDisabled,
+.uploadDisabled:hover {
+  background: #f3f5e8;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.uploadIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--cal-soft);
+  color: var(--cal-accent-strong);
+}
+
+.uploadTitle {
+  color: var(--cal-ink);
+  font-size: 0.9375rem;
+}
+
+.uploadHint {
+  margin-left: auto;
+  color: var(--cal-muted);
+  font-size: 0.8125rem;
+}
+
+.uploadNote,
+.uploadError {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+}
+
+.uploadNote {
+  color: var(--cal-muted);
+}
+
+.uploadError {
+  color: #c0392b;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.modalClose {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+}
+
+.modalOpen {
+  width: auto;
+  padding: 0 20px;
+}
+
+@media (max-width: 30rem) {
+  .modalBody {
+    padding: 18px;
+  }
+
+  .modalActions {
+    flex-direction: column-reverse;
+  }
+
+  .modalClose,
+  .modalOpen {
+    width: 100%;
+  }
+
+  .uploadHint {
+    display: none;
   }
 }

@@ -1,11 +1,19 @@
-import { calendarMessages as t, formatTaskCount } from "../calendar.messages";
-import { formatDayTitle } from "../calendarDates";
+import { calendarMessages as t } from "../calendar.messages";
+import { formatTime, getAssignmentTone } from "../calendarDates";
 import styles from "../Calendar.module.css";
+import { TONE_CLASS } from "./toneClass";
 
-const MAX_VISIBLE_TITLES = 2;
+const MAX_CHIPS = 2;
 
-export default function CalendarDay({ cell, isToday, assignments, onSelect }) {
-  const count = assignments.length;
+export default function CalendarDay({
+  cell,
+  todayKey,
+  assignments,
+  selectedId,
+  onSelectAssignment,
+  onShowDay,
+}) {
+  const isToday = cell.key === todayKey;
   const className = [
     styles.day,
     !cell.isCurrentMonth && styles.dayOutside,
@@ -14,48 +22,48 @@ export default function CalendarDay({ cell, isToday, assignments, onSelect }) {
     .filter(Boolean)
     .join(" ");
 
-  const dayNumber = (
-    <time dateTime={cell.key} className={styles.dayNumber}>
-      {cell.day}
-    </time>
-  );
-
-  // Days without assignments are not interactive, so they are not tab stops.
-  if (count === 0) {
-    return (
-      <li className={className} aria-current={isToday ? "date" : undefined}>
-        {dayNumber}
-      </li>
-    );
-  }
-
-  const hidden = count - MAX_VISIBLE_TITLES;
+  // With more than MAX_CHIPS assignments the last slot becomes "+N more".
+  const visible =
+    assignments.length > MAX_CHIPS ? assignments.slice(0, MAX_CHIPS - 1) : assignments;
+  const hidden = assignments.length - visible.length;
 
   return (
     <li className={className} aria-current={isToday ? "date" : undefined}>
-      <button
-        type="button"
-        className={styles.dayButton}
-        onClick={() => onSelect(cell.key)}
-        aria-label={`${formatDayTitle(cell.key)}, ${formatTaskCount(count)}`}
-      >
-        {dayNumber}
-        <span className={styles.count} aria-hidden="true">
-          {count}
-        </span>
-        <span className={styles.chips} aria-hidden="true">
-          {assignments.slice(0, MAX_VISIBLE_TITLES).map((assignment) => (
-            <span key={assignment.id} className={styles.chip}>
-              {assignment.title}
-            </span>
-          ))}
+      <time dateTime={cell.key} className={styles.dayNumber}>
+        {cell.day}
+      </time>
+      {assignments.length > 0 && (
+        <div className={styles.chips}>
+          {visible.map((assignment) => {
+            const isSelected = assignment.id === selectedId;
+            const chipClass = [
+              styles.chip,
+              TONE_CLASS[getAssignmentTone(assignment, todayKey)],
+              isSelected && styles.chipSelected,
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            return (
+              <button
+                key={assignment.id}
+                type="button"
+                className={chipClass}
+                aria-pressed={isSelected}
+                aria-label={`${assignment.title}, ${formatTime(assignment.deadline)}`}
+                onClick={() => onSelectAssignment(assignment)}
+              >
+                {assignment.title}
+              </button>
+            );
+          })}
           {hidden > 0 && (
-            <span className={styles.chipMore}>
+            <button type="button" className={styles.chipMore} onClick={() => onShowDay(cell.key)}>
               +{hidden} {t.more}
-            </span>
+            </button>
           )}
-        </span>
-      </button>
+        </div>
+      )}
     </li>
   );
 }
