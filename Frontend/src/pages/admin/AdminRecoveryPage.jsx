@@ -1,12 +1,6 @@
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
+import { AdminRecoveryApi } from "../../features/adminRecovery/adminRecovery.api";
 import styles from "./AdminRecoveryPage.module.css";
-
-import {
-  useAdminRecovery,
-  useProcessRecovery,
-  useCompleteRecovery,
-} from "../../features/adminRecovery/useAdminRecovery";
 
 function formatDate(date) {
   if (!date) return "—";
@@ -15,85 +9,96 @@ function formatDate(date) {
 
   if (Number.isNaN(value.getTime())) return "—";
 
-  return value.toLocaleString("en-GB", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return value.toLocaleString("en-GB");
 }
 
 function AdminRecoveryPage() {
+  const [requests, setRequests] = useState([]);
   const [comments, setComments] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const {
-    data: requests = [],
-    isLoading,
-    isError,
-    error,
-    refetch,
-    isFetching,
-  } = useAdminRecovery();
+  async function loadRequests() {
+    setLoading(true);
+    setError("");
 
-  const processMutation = useProcessRecovery();
-  const completeMutation = useCompleteRecovery();
+    try {
+      const data = await AdminRecoveryApi.getRequests();
 
-  const isProcessing = processMutation.isPending || completeMutation.isPending;
+      if (!Array.isArray(data)) {
+        throw new Error("Invalid server response.");
+      }
 
-  const sortedRequests = [...requests].sort(
-    (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
-  );
+      setRequests(data);
+    } catch (err) {
+      if (err.status === 403) {
+        setError("You do not have permission to view these requests.");
+      } else if (err.status === 401) {
+        setError("Your session has expired. Please sign in again.");
+      } else {
+        setError("Failed to load recovery requests.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadRequests();
+  }, []);
 
   async function processRequest(id, status) {
+    setBusy(true);
     setActionError("");
 
     try {
-      await processMutation.mutateAsync({
-        id,
-        status,
-        adminComment: comments[id] || "",
-      });
+      await AdminRecoveryApi.processRequest(id, status, comments[id] || "");
 
       setComments((previous) => ({
         ...previous,
         [id]: "",
       }));
+
+      await loadRequests();
     } catch (err) {
-      setActionError(err.message || "Failed to process recovery request.");
+      setActionError(err.message || "Failed to process request.");
+    } finally {
+      setBusy(false);
     }
   }
 
   async function completeRequest(id) {
+    setBusy(true);
     setActionError("");
 
     try {
-      await completeMutation.mutateAsync(id);
+      await AdminRecoveryApi.completeRequest(id);
+      await loadRequests();
     } catch (err) {
       setActionError(err.message || "Failed to complete password reset.");
+    } finally {
+      setBusy(false);
     }
   }
 
-  if (isLoading) {
-    return <div className={styles.state}>Loading recovery requests...</div>;
+  if (loading) {
+    return <p className={styles.state}>Loading recovery requests...</p>;
   }
 
-  if (isError) {
+  if (error) {
     return (
-      <div className={styles.stateError}>
-        <p>
-          {error?.status === 403
-            ? "You do not have permission to view these requests."
-            : error?.status === 401
-              ? "Your session has expired. Please sign in again."
-              : "Failed to load recovery requests."}
-        </p>
-
-        <button onClick={() => refetch()}>Try again</button>
+      <div className={styles.state}>
+        <p>{error}</p>
+        <button onClick={loadRequests}>Try again</button>
       </div>
     );
   }
+
+  const sortedRequests = [...requests].sort(
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+  );
 
   return (
     <section className={styles.page}>
@@ -103,26 +108,15 @@ function AdminRecoveryPage() {
           <p>Manage user password recovery requests</p>
         </div>
 
-        <div className={styles.headerActions}>
-          <span className={styles.counter}>
-            {sortedRequests.length}{" "}
-            {sortedRequests.length === 1 ? "request" : "requests"}
-          </span>
-
-          <button
-            className={styles.refreshButton}
-            onClick={() => refetch()}
-            disabled={isFetching}
-          >
-            {isFetching ? "Updating..." : "Refresh"}
-          </button>
-        </div>
+        <button onClick={loadRequests} disabled={loading || busy}>
+          Refresh
+        </button>
       </header>
 
-      {actionError && <div className={styles.stateError}>{actionError}</div>}
+      {actionError && <p className={styles.error}>{actionError}</p>}
 
       {sortedRequests.length === 0 ? (
-        <div className={styles.state}>No recovery requests found.</div>
+        <p className={styles.state}>No recovery requests found.</p>
       ) : (
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
@@ -131,43 +125,36 @@ function AdminRecoveryPage() {
                 <th>User</th>
                 <th>Login</th>
                 <th>Reason</th>
-                <th>Request Date</th>
+                <th>Request date</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
-              {sortedRequests.map((request) => {
-                const userName =
-                  [request.user?.name, request.user?.surname]
-                    .filter(Boolean)
-                    .join(" ") || "Unknown user";
+              {sortedRequests.map((item) => {
+                const user = item.user || {};
+                const name =
+                  [user.name, user.surname].filter(Boolean).join(" ") ||
+                  item.userName ||
+                  "Unknown user";
 
-                const status = request.status || "UNKNOWN";
-                const isPending = status === "PENDING";
-                const isApproved = status === "APPROVED";
+                const login = user.login || item.login || "—";
+                const status = item.status || "UNKNOWN";
 
                 return (
                   <tr
-                    key={request.id}
-                    className={isPending ? styles.pendingRow : ""}
+                    key={item.id}
+                    className={status === "PENDING" ? styles.pendingRow : ""}
                   >
                     <td>
-                      <div className={styles.userName}>{userName}</div>
-
-                      <span className={styles.userId}>
-                        ID: {request.userId ?? request.user?.id ?? "—"}
-                      </span>
+                      <strong>{name}</strong>
+                      <small>ID: {item.userId ?? user.id ?? "—"}</small>
                     </td>
 
-                    <td>{request.user?.login || "—"}</td>
-
-                    <td className={styles.reason}>{request.reason || "—"}</td>
-
-                    <td className={styles.date}>
-                      {formatDate(request.createdAt)}
-                    </td>
+                    <td>{login}</td>
+                    <td>{item.reason || "—"}</td>
+                    <td>{formatDate(item.createdAt)}</td>
 
                     <td>
                       <span
@@ -180,60 +167,47 @@ function AdminRecoveryPage() {
                     </td>
 
                     <td className={styles.actions}>
-                      {isPending && (
+                      {status === "PENDING" && (
                         <>
                           <input
-                            className={styles.commentInput}
-                            type="text"
+                            value={comments[item.id] || ""}
                             maxLength={500}
-                            placeholder="Admin comment (optional)"
-                            value={comments[request.id] || ""}
+                            placeholder="Admin comment"
                             onChange={(event) =>
                               setComments((previous) => ({
                                 ...previous,
-                                [request.id]: event.target.value,
+                                [item.id]: event.target.value,
                               }))
                             }
                           />
 
                           <button
-                            className={styles.acceptButton}
-                            disabled={isProcessing}
-                            onClick={() =>
-                              processRequest(request.id, "APPROVED")
-                            }
+                            disabled={busy}
+                            onClick={() => processRequest(item.id, "APPROVED")}
                           >
                             Accept
                           </button>
 
                           <button
-                            className={styles.rejectButton}
-                            disabled={isProcessing}
-                            onClick={() =>
-                              processRequest(request.id, "REJECTED")
-                            }
+                            disabled={busy}
+                            onClick={() => processRequest(item.id, "REJECTED")}
                           >
                             Decline
                           </button>
                         </>
                       )}
 
-                      {isApproved && (
+                      {status === "APPROVED" && (
                         <button
-                          className={styles.acceptButton}
-                          disabled={isProcessing}
-                          onClick={() => completeRequest(request.id)}
+                          disabled={busy}
+                          onClick={() => completeRequest(item.id)}
                         >
-                          {completeMutation.isPending
-                            ? "Processing..."
-                            : "Complete reset"}
+                          Complete reset
                         </button>
                       )}
 
-                      {!isPending && !isApproved && (
-                        <span className={styles.noAction}>
-                          No action available
-                        </span>
+                      {status !== "PENDING" && status !== "APPROVED" && (
+                        <span>—</span>
                       )}
                     </td>
                   </tr>
