@@ -1,3 +1,4 @@
+
 import { env } from "../../shared/api/env";
 
 const BASE_URL = `${env.API_URL}/admin`;
@@ -9,15 +10,24 @@ async function request(url, options = {}) {
   });
 
   const contentType = response.headers.get("content-type") || "";
-  const body = contentType.includes("application/json")
-    ? await response.json()
-    : null;
+  const text = await response.text();
+
+  console.log("API:", {
+    url,
+    status: response.status,
+    contentType,
+  });
+
+  let body = null;
+
+  if (contentType.includes("application/json") && text) {
+    body = JSON.parse(text);
+  }
 
   if (!response.ok || body?.success === false) {
     const error = new Error(
-      body?.error?.message || `Request failed (${response.status})`,
+      body?.message || `Request failed: ${response.status}`
     );
-
     error.status = response.status;
     throw error;
   }
@@ -26,8 +36,16 @@ async function request(url, options = {}) {
 }
 
 export const AdminRecoveryApi = {
-  getRequests() {
+  testEndpoint() {
+    return request(`${env.API_URL}/auth/me`);
+  },
+
+  testAdminEndpoint() {
     return request(`${BASE_URL}/get-password-recovery-list`);
+  },
+
+  getRequests() {
+    return this.testAdminEndpoint();
   },
 
   processRequest(id, status, adminComment = "") {
@@ -36,7 +54,9 @@ export const AdminRecoveryApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         status,
-        ...(adminComment.trim() ? { adminComment: adminComment.trim() } : {}),
+        ...(adminComment.trim()
+          ? { adminComment: adminComment.trim() }
+          : {}),
       }),
     });
   },
@@ -47,11 +67,11 @@ export const AdminRecoveryApi = {
       {
         method: "POST",
         credentials: "include",
-      },
+      }
     );
 
     if (!response.ok) {
-      const error = new Error(`Request failed (${response.status})`);
+      const error = new Error(`Request failed: ${response.status}`);
       error.status = response.status;
       throw error;
     }

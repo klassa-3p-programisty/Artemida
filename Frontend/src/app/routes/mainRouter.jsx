@@ -21,7 +21,7 @@ export function MainRouter() {
       </Route>
 
       <Route element={<ProtectedRoute requiredRole="ADMIN" />}>
-        <Route path={PAGES.adminRecovery} element={<AdminRecoveryPage />} />
+        <Route path="/password-recovery" element={<AdminRecoveryPage />} />
       </Route>
     </Routes>
   );

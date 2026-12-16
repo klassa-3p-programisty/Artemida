@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AdminRecoveryApi } from "../../features/adminRecovery/adminRecovery.api";
 import styles from "./AdminRecoveryPage.module.css";
 
+
 function formatDate(date) {
   if (!date) return "—";
 
@@ -12,16 +13,40 @@ function formatDate(date) {
   return value.toLocaleString("en-GB");
 }
 
+function getUserName(item) {
+  const user = item.user || {};
+
+  return (
+    [user.name, user.surname].filter(Boolean).join(" ") ||
+    item.userName ||
+    "Unknown user"
+  );
+}
+
+function getLogin(item) {
+  return item.user?.login || item.login || "—";
+}
+
+function getUserId(item) {
+  return item.userId ?? item.user?.id ?? "—";
+}
+
 function AdminRecoveryPage() {
   const [requests, setRequests] = useState([]);
   const [comments, setComments] = useState({});
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
-  const [busy, setBusy] = useState(false);
 
-  async function loadRequests() {
-    setLoading(true);
+  async function loadRequests(isRefresh = false) {
+    if (isRefresh) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+
     setError("");
 
     try {
@@ -33,21 +58,23 @@ function AdminRecoveryPage() {
 
       setRequests(data);
     } catch (err) {
-      if (err.status === 403) {
-        setError("You do not have permission to view these requests.");
-      } else if (err.status === 401) {
+      if (err.status === 401) {
         setError("Your session has expired. Please sign in again.");
+      } else if (err.status === 403) {
+        setError("You do not have permission to view these requests.");
       } else {
         setError("Failed to load recovery requests.");
       }
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }
 
-  useEffect(() => {
-    loadRequests();
-  }, []);
+useEffect(() => {
+  loadRequests();
+}, []);
+
 
   async function processRequest(id, status) {
     setBusy(true);
@@ -61,9 +88,13 @@ function AdminRecoveryPage() {
         [id]: "",
       }));
 
-      await loadRequests();
+      await loadRequests(true);
     } catch (err) {
-      setActionError(err.message || "Failed to process request.");
+      setActionError(
+        err.status === 403
+          ? "You are not allowed to perform this action."
+          : "Failed to process the request.",
+      );
     } finally {
       setBusy(false);
     }
@@ -74,24 +105,30 @@ function AdminRecoveryPage() {
     setActionError("");
 
     try {
+      // The response may contain a temporary password.
+      // The frontend deliberately does not display or store it.
       await AdminRecoveryApi.completeRequest(id);
-      await loadRequests();
+      await loadRequests(true);
     } catch (err) {
-      setActionError(err.message || "Failed to complete password reset.");
+      setActionError(
+        err.status === 403
+          ? "You are not allowed to perform this action."
+          : "Failed to complete password recovery.",
+      );
     } finally {
       setBusy(false);
     }
   }
 
   if (loading) {
-    return <p className={styles.state}>Loading recovery requests...</p>;
+    return <div className={styles.state}>Loading recovery requests...</div>;
   }
 
   if (error) {
     return (
       <div className={styles.state}>
         <p>{error}</p>
-        <button onClick={loadRequests}>Try again</button>
+        <button onClick={() => loadRequests()}>Try again</button>
       </div>
     );
   }
@@ -108,15 +145,24 @@ function AdminRecoveryPage() {
           <p>Manage user password recovery requests</p>
         </div>
 
-        <button onClick={loadRequests} disabled={loading || busy}>
-          Refresh
+        <button
+          className={styles.refreshButton}
+          onClick={() => loadRequests(true)}
+          disabled={refreshing || busy}
+        >
+          {refreshing ? "Updating..." : "Refresh"}
         </button>
       </header>
 
-      {actionError && <p className={styles.error}>{actionError}</p>}
+      {actionError && <div className={styles.error}>{actionError}</div>}
+
+      <div className={styles.counter}>
+        {sortedRequests.length}{" "}
+        {sortedRequests.length === 1 ? "request" : "requests"}
+      </div>
 
       {sortedRequests.length === 0 ? (
-        <p className={styles.state}>No recovery requests found.</p>
+        <div className={styles.state}>No recovery requests found.</div>
       ) : (
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
@@ -133,27 +179,24 @@ function AdminRecoveryPage() {
 
             <tbody>
               {sortedRequests.map((item) => {
-                const user = item.user || {};
-                const name =
-                  [user.name, user.surname].filter(Boolean).join(" ") ||
-                  item.userName ||
-                  "Unknown user";
-
-                const login = user.login || item.login || "—";
                 const status = item.status || "UNKNOWN";
+                const isPending = status === "PENDING";
+                const isApproved = status === "APPROVED";
 
                 return (
                   <tr
                     key={item.id}
-                    className={status === "PENDING" ? styles.pendingRow : ""}
+                    className={isPending ? styles.pendingRow : ""}
                   >
                     <td>
-                      <strong>{name}</strong>
-                      <small>ID: {item.userId ?? user.id ?? "—"}</small>
+                      <strong>{getUserName(item)}</strong>
+                      <small>ID: {getUserId(item)}</small>
                     </td>
 
-                    <td>{login}</td>
+                    <td>{getLogin(item)}</td>
+
                     <td>{item.reason || "—"}</td>
+
                     <td>{formatDate(item.createdAt)}</td>
 
                     <td>
@@ -167,12 +210,13 @@ function AdminRecoveryPage() {
                     </td>
 
                     <td className={styles.actions}>
-                      {status === "PENDING" && (
+                      {isPending && (
                         <>
                           <input
-                            value={comments[item.id] || ""}
+                            type="text"
                             maxLength={500}
                             placeholder="Admin comment"
+                            value={comments[item.id] || ""}
                             onChange={(event) =>
                               setComments((previous) => ({
                                 ...previous,
@@ -197,7 +241,7 @@ function AdminRecoveryPage() {
                         </>
                       )}
 
-                      {status === "APPROVED" && (
+                      {isApproved && (
                         <button
                           disabled={busy}
                           onClick={() => completeRequest(item.id)}
@@ -206,9 +250,7 @@ function AdminRecoveryPage() {
                         </button>
                       )}
 
-                      {status !== "PENDING" && status !== "APPROVED" && (
-                        <span>—</span>
-                      )}
+                      {!isPending && !isApproved && <span>—</span>}
                     </td>
                   </tr>
                 );

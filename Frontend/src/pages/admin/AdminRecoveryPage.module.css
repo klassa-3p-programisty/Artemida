@@ -1,19 +1,20 @@
 
 .page {
   padding: 24px;
-  color: #222;
+  color: #242424;
 }
 
 .header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .header h1 {
   margin: 0 0 6px;
+  font-size: 28px;
 }
 
 .header p {
@@ -21,9 +22,32 @@
   color: #777;
 }
 
+.refreshButton,
+.actions button,
+.state button {
+  padding: 9px 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.counter {
+  margin-bottom: 12px;
+  color: #777;
+  font-size: 14px;
+}
+
 .tableWrapper {
   width: 100%;
   overflow-x: auto;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
 }
 
 .table {
@@ -35,17 +59,22 @@
 .table th,
 .table td {
   padding: 14px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid #e5e5e5;
   vertical-align: middle;
 }
 
 .table th {
   background: #f5f5f5;
+  font-weight: 600;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .table td small {
   display: block;
-  margin-top: 4px;
+  margin-top: 5px;
   color: #777;
 }
 
@@ -56,30 +85,30 @@
 .status {
   display: inline-block;
   padding: 5px 9px;
-  border-radius: 6px;
+  border-radius: 5px;
+  background: #eee;
   font-size: 12px;
   font-weight: 600;
-  background: #eee;
 }
 
 .pending {
-  background: #fff0c2;
   color: #805900;
+  background: #fff0c2;
 }
 
 .approved {
-  background: #d9f5e3;
   color: #176b35;
+  background: #d9f5e3;
 }
 
 .rejected {
-  background: #ffe0e0;
   color: #a32121;
+  background: #ffe0e0;
 }
 
 .completed {
-  background: #dceaff;
   color: #174b91;
+  background: #dceaff;
 }
 
 .actions {
@@ -88,36 +117,29 @@
 
 .actions input {
   display: block;
-  width: 100%;
   box-sizing: border-box;
+  width: 100%;
   margin-bottom: 8px;
-  padding: 8px;
+  padding: 9px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
 }
 
-.actions button,
-.header button,
-.state button {
+.actions button {
   margin: 3px;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-
-.actions button:disabled,
-.header button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.state {
-  padding: 30px;
-  text-align: center;
 }
 
 .error {
+  margin-bottom: 16px;
   padding: 12px;
+  border-radius: 6px;
   color: #a32121;
   background: #ffe0e0;
-  border-radius: 6px;
+}
+
+.state {
+  padding: 32px;
+  text-align: center;
 }
 
 @media (max-width: 768px) {
@@ -128,6 +150,10 @@
   .header {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .header h1 {
+    font-size: 23px;
   }
 
   .table th,
