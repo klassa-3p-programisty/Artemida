@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 
-VERSION="2.0.0"
+VERSION="2.0.1"
 CONFIG="/var/lib/artemida-deploy/config"
 
 if [[ $EUID -ne 0 ]]; then
@@ -17,6 +17,13 @@ if [[ ! -f "$CONFIG" ]]; then
 fi
 
 source "$CONFIG"
+
+BUILD_TIMEOUT_SECONDS="${BUILD_TIMEOUT_SECONDS:-900}"
+BUILD_KILL_GRACE_SECONDS="${BUILD_KILL_GRACE_SECONDS:-15}"
+ACTIVE_BUILD_PID=""
+BUILD_STAGE=""
+BUILD_STARTED_AT=0
+LOCK_HELD=0
 
 log() {
     local level="$1"
@@ -39,7 +46,59 @@ git_cmd() {
 
 acquire_lock() {
     exec 9>/run/lock/artemida-deploy.lock
-    flock -n 9 || fail "Another deployment is running."
+    if flock -n 9; then
+        LOCK_HELD=1
+    else
+        exec 9>&-
+        fail "Another deployment is running."
+    fi
+}
+
+stop_active_build() {
+    [[ -n "$ACTIVE_BUILD_PID" ]] || return 0
+    # GNU timeout owns a separate process group and forwards TERM, then KILL
+    # after the configured grace period. Do not use --foreground here.
+    kill -TERM "$ACTIVE_BUILD_PID" 2>/dev/null || true
+    wait "$ACTIVE_BUILD_PID" 2>/dev/null || true
+    # The CLI may exit before a plugin. Reap only this build's process group.
+    kill -KILL -- "-$ACTIVE_BUILD_PID" 2>/dev/null || true
+    ACTIVE_BUILD_PID=""
+}
+
+handle_signal() {
+    local name="$1" rc="$2"
+    trap '' HUP INT TERM
+    log ERROR "Received $name; cancelling deployment."
+    if [[ -n "$ACTIVE_BUILD_PID" ]]; then
+        stop_active_build
+        log ERROR "Build stage=$BUILD_STAGE exit=$rc elapsed=$((SECONDS - BUILD_STARTED_AT))s cancelled=$name"
+    fi
+    exit "$rc"
+}
+
+run_docker_build() {
+    local stage="$1" rc
+    shift
+    BUILD_STAGE="$stage"
+    BUILD_STARTED_AT=$SECONDS
+    log INFO "Build stage=$stage start timeout=${BUILD_TIMEOUT_SECONDS}s kill_grace=${BUILD_KILL_GRACE_SECONDS}s"
+    # Only the manager owns flock. A stuck CLI/plugin must not inherit fd 9.
+    # Waiting on a background supervisor lets Bash run signal traps promptly.
+    timeout --signal=TERM --kill-after="${BUILD_KILL_GRACE_SECONDS}s" \
+        "${BUILD_TIMEOUT_SECONDS}s" docker build --progress=plain "$@" 9>&- &
+    ACTIVE_BUILD_PID=$!
+    if wait "$ACTIVE_BUILD_PID"; then rc=0; else rc=$?; fi
+    kill -KILL -- "-$ACTIVE_BUILD_PID" 2>/dev/null || true
+    ACTIVE_BUILD_PID=""
+    if (( rc == 0 )); then
+        log SUCCESS "Build stage=$stage exit=0 elapsed=$((SECONDS - BUILD_STARTED_AT))s"
+    else
+        log ERROR "Build stage=$stage exit=$rc elapsed=$((SECONDS - BUILD_STARTED_AT))s"
+        if [[ "$rc" == 124 || "$rc" == 137 ]]; then
+            log ERROR "Build deadline reached or supervisor killed; inspect builder state before retrying."
+        fi
+    fi
+    return "$rc"
 }
 
 show_help() {
@@ -130,7 +189,12 @@ check_environment() {
     local free_disk
     local branch
 
-    for cmd in docker git curl jq flock sudo; do
+    [[ "$BUILD_TIMEOUT_SECONDS" =~ ^[1-9][0-9]*$ ]] \
+        || fail "BUILD_TIMEOUT_SECONDS must be a positive integer."
+    [[ "$BUILD_KILL_GRACE_SECONDS" =~ ^[1-9][0-9]*$ ]] \
+        || fail "BUILD_KILL_GRACE_SECONDS must be a positive integer."
+
+    for cmd in docker git curl jq flock sudo timeout sha256sum; do
         command -v "$cmd" >/dev/null \
             || fail "Missing command: $cmd"
     done
@@ -249,23 +313,24 @@ deploy_backend() {
 
     previous_tag="$BACKEND_IMAGE:previous"
 
+    log INFO "Backend build inputs: context=$BACKEND_SOURCE dockerfile=$BACKEND_DIR/Dockerfile sha256=$(sha256sum "$BACKEND_DIR/Dockerfile" | awk '{print $1}')"
     log INFO "Building Backend image..."
 
-    docker build \
+    run_docker_build runtime \
         --file "$BACKEND_DIR/Dockerfile" \
         --target runtime \
         --tag "$runtime_image" \
         "$BACKEND_SOURCE" \
-        || fail "Backend build failed."
+        || exit "$?"
 
     log INFO "Building migration image..."
 
-    docker build \
+    run_docker_build migration \
         --file "$BACKEND_DIR/Dockerfile" \
         --target migration \
         --tag "$migration_image" \
         "$BACKEND_SOURCE" \
-        || fail "Migration build failed."
+        || exit "$?"
 
     [[ "$(git_cmd rev-parse HEAD)" == "$COMMIT" ]] \
         || fail "Source commit changed during build."
@@ -377,7 +442,7 @@ deploy_frontend() {
 
     log INFO "Building Frontend release: $release"
 
-    if ! docker build \
+    if ! run_docker_build frontend \
         --file "$FRONTEND_DIR/Dockerfile" \
         --build-arg VITE_BACKEND_URL=/api \
         --target export \
@@ -627,13 +692,26 @@ cleanup() {
 
 record_outcome() {
     local rc=$?
-    printf '%s | %s | exit=%s\n' "$(date -u +%FT%TZ)" "$OPERATION" "$rc" >> "$STATE_DIR/history.log"
+    trap - EXIT
+    trap '' HUP INT TERM
+    stop_active_build
+    if (( LOCK_HELD )); then
+        flock -u 9 || true
+        exec 9>&-
+        LOCK_HELD=0
+    fi
+    printf '%s | %s | exit=%s\n' "$(date -u +%FT%TZ)" "$OPERATION" "$rc" >> "$STATE_DIR/history.log" \
+        || printf '[ERROR] Cannot record deployment outcome (exit=%s).\n' "$rc" >&2
+    exit "$rc"
 }
 
 OPERATION="${1:-help} ${2:-}"
 case "${1:-help}" in
     backend|frontend|all|rollback|cleanup)
         trap record_outcome EXIT
+        trap 'handle_signal HUP 129' HUP
+        trap 'handle_signal INT 130' INT
+        trap 'handle_signal TERM 143' TERM
         ;;
 esac
 

@@ -9,3 +9,7 @@ coverage
 src/generated/prisma
 docker-compose.yaml
 prisma/seeds
+
+# Local test databases/tools and temporary TLS fixtures are never build inputs.
+.temp
+.tmp
