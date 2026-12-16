@@ -1,3 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="#3f5121" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-  <path transform="matrix(1 0 0 1 5.625 3.75)" d="M 0 7.5 L 3.75 3.75 L 0 0"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<path id="Vector" d="M5.625 11.25L9.375 7.5L5.625 3.75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#3F5121"/>
+</g>
 </svg>

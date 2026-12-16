@@ -1,7 +1,9 @@
+import { calendarMessages } from "../calendar.messages";
 import { parseDateKey, toDateKey } from "../calendarDates";
 
 const MOCK_DELAY_MS = 300;
-const SUBJECTS = ["Matematyka", "Język polski", "Fizyka", "Historia", "Informatyka"];
+const { mock } = calendarMessages;
+const SUBJECTS = mock.subjects;
 
 function* iterateKeys(from, to) {
   const start = parseDateKey(from);
@@ -29,8 +31,8 @@ export async function getMockAssignments({ from, to }) {
     if (day % 4 === 0) {
       items.push({
         id: base + 1,
-        title: `Zadanie domowe: ${subject}`,
-        description: "Wykonaj ćwiczenia z podręcznika i prześlij rozwiązanie.",
+        title: mock.homework.replace("{subject}", subject),
+        description: mock.instructions,
         deadline: `${key}T20:59:00Z`,
         subjectName: subject,
       });
@@ -41,24 +43,24 @@ export async function getMockAssignments({ from, to }) {
       items.push(
         {
           id: base + 2,
-          title: "Kartkówka z materiału z ostatniego tygodnia",
+          title: mock.quiz,
           description: null,
           deadline: `${key}T09:00:00Z`,
-          subjectName: "Matematyka",
+          subjectName: SUBJECTS[0],
         },
         {
           id: base + 3,
-          title: "Referat",
-          description: "Maksymalnie dwie strony.",
+          title: mock.report,
+          description: mock.limit,
           deadline: `${key}T12:30:00Z`,
-          subjectName: "Historia",
+          subjectName: SUBJECTS[3],
         },
         {
           id: base + 4,
-          title: "Projekt grupowy",
-          description: "Prezentacja na zajęciach.",
+          title: mock.project,
+          description: mock.presentation,
           deadline: `${key}T18:00:00Z`,
-          subjectName: "Informatyka",
+          subjectName: SUBJECTS[4],
         },
       );
     }
@@ -67,10 +69,10 @@ export async function getMockAssignments({ from, to }) {
     if (day % 11 === 0) {
       items.push({
         id: base + 5,
-        title: "Praca na granicy dnia",
-        description: "Termin po północy czasu polskiego.",
+        title: mock.overnight,
+        description: mock.midnight,
         deadline: `${key}T23:30:00Z`,
-        subjectName: "Fizyka",
+        subjectName: SUBJECTS[2],
       });
     }
   }

@@ -1,6 +1,8 @@
+import { useLogout } from '../../../auth/hooks/useAuth'
+import logoutIcon from '../icons/logout.svg'
 import classIcon from '../icons/class.svg'
 import { DashboardDialog } from './DashboardDialog'
-import { useLocation } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import overview from '../icons/overview.svg'
 import calendar from '../icons/calendar.svg'
 import chat from '../icons/chat.svg'
@@ -10,23 +12,25 @@ import profile from '../icons/profile.svg'
 import { messages } from '../../../../i18n'
 import '../styles/DashboardSidebar.css'
 
-// Each target matches an existing heading ID in the corresponding dashboard.
+// Select dashboard views without triggering native anchor scrolling.
 const sectionsByRole = {
   STUDENT: [
-    { target: 'dashboard-stats-title', labelKey: 'stats' },
-    { target: 'dashboard-notifications-title', labelKey: 'notifications' },
-    { target: 'new-assignments-title', labelKey: 'newAssignments' },
-    { target: 'upcoming-deadlines-title', labelKey: 'upcomingDeadlines' },
-    { target: 'unread-messages-title', labelKey: 'unreadMessages' },
+    'stats',
+    'notifications',
+    'newAssignments',
+    'upcomingDeadlines',
+    'unreadMessages',
   ],
   TEACHER: [
-    { target: 'submissions-to-review-title', labelKey: 'submissionsToReview' },
-    { target: 'unread-messages-title', labelKey: 'unreadMessages' },
-    { target: 'dashboard-notifications-title', labelKey: 'notifications' },
+    'stats',
+    'submissionsToReview',
+    'unreadMessages',
+    'notifications',
   ],
   ADMIN: [
-    { target: 'recovery-requests-title', labelKey: 'recoveryRequests' },
-    { target: 'dashboard-notifications-title', labelKey: 'adminNotifications' },
+    'stats',
+    'recoveryRequests',
+    'adminNotifications',
   ],
 }
 
@@ -42,29 +46,35 @@ const icons = {
   adminNotifications: bell,
 }
 
-export function DashboardSidebar({ role, user }) {
+export function DashboardSidebar({ role, user, lists }) {
+  const logout = useLogout()
+  const session = messages.dashboardSession
   const labels = messages.dashboard
   const sections = sectionsByRole[role]
 
-  const { hash } = useLocation()
+  const [params] = useSearchParams()
   if (!sections) return null
 
   const student = role === 'STUDENT'
   const menu = labels.studentMenu
   const className = user?.className?.trim()
   const classLabel = className ? menu.classLabel.replace('{name}', () => className) : menu.myClass
-  const current = hash.slice(1) || sections[0].target
+  const view = params.get('view')
+  const current = sections.includes(view) ? view : 'stats'
 
   return (
     <nav className="dashboard-sidebar" aria-label={labels.navigationLabel}>
       <p className="dashboard-workspace">{labels.workspace}</p>
       <ul>
-        {sections.map(({ target, labelKey }) => (
-          <li key={target}>
-            <a href={`#${target}`} aria-current={current === target ? 'location' : undefined}>
+        {sections.map((labelKey) => (
+          <li key={labelKey}>
+            <Link to={labelKey === 'stats' ? '?' : `?view=${labelKey}`} aria-current={current === labelKey ? 'location' : undefined}>
               <img src={icons[labelKey]} width="24" height="24" alt="" />
-              {student ? menu[labelKey] : labels[labelKey].title}
-            </a>
+              {student || labelKey === 'stats' ? menu[labelKey] : labels[labelKey].title}
+              {student && lists[labelKey]?.status === 'ready' && lists[labelKey].items.length > 0 && (
+                <span className="sidebar-count">{lists[labelKey].items.length}</span>
+              )}
+            </Link>
           </li>
         ))}
         {student && (
@@ -102,8 +112,14 @@ export function DashboardSidebar({ role, user }) {
             <p>{user.name} {user.surname}</p>
             <p>{labels.roles[role]}{student && className && ' · ' + classLabel}</p>
           </div>
+          <button type="button" className="sidebar-logout" disabled={logout.isPending}
+            aria-label={logout.isPending ? session.loggingOut : session.logout}
+            title={session.logout} onClick={() => logout.mutate()}>
+            <img src={logoutIcon} alt="" width="22" height="22" />
+          </button>
         </div>
       )}
+      {logout.isError && <p role="alert">{session.logoutError}</p>}
     </nav>
   )
 }

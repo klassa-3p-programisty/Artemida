@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router'
 import { messages } from '../../../../i18n'
 import { DashboardNotifications } from '../../shared/components/DashboardNotifications'
 import '../../shared/styles/DashboardList.css'
@@ -34,21 +35,28 @@ function RecoveryRequests({ status, items = [] }) {
 
 // Each card receives its own status so either one can load independently.
 export function AdminDashboard({ recoveryRequests, notifications }) {
+  const [params] = useSearchParams()
+  const view = params.get('view')
+  const overview = !["recoveryRequests","adminNotifications"].includes(view)
   return (
     <main className="admin-dashboard">
       <h1>{messages.dashboard.adminTitle}</h1>
 
       <div className="dashboard-sections">
-        <RecoveryRequests
-          status={recoveryRequests.status}
-          items={recoveryRequests.items}
-        />
+        {(overview || view === 'recoveryRequests') && (
+          <RecoveryRequests
+            status={recoveryRequests.status}
+            items={recoveryRequests.items}
+          />
+        )}
 
-        <DashboardNotifications
-          status={notifications.status}
-          notifications={notifications.items}
-          labels={messages.dashboard.adminNotifications}
-        />
+        {(overview || view === 'adminNotifications') && (
+          <DashboardNotifications
+            status={notifications.status}
+            notifications={notifications.items}
+            labels={messages.dashboard.adminNotifications}
+          />
+        )}
       </div>
     </main>
   )

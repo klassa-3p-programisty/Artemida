@@ -12,6 +12,8 @@
 
   "dashboard": {
     "appName": "ARTEMIDA",
+    "noClass": "Konto nie jest przypisane do klasy. Zadania i terminy pojawią się po przypisaniu do klasy.",
+    "loadError": "Nie udało się pobrać danych panelu. Sprawdź połączenie i stan logowania.",
     "workspace": "Twój obszar roboczy",
     "studentMenu": {
       "stats": "Przegląd",
@@ -94,9 +96,57 @@
     },
     "upcomingDeadlines": {
       "title": "Najbliższe terminy",
+      "showAll": "Pokaż wszystkie zadania",
+      "today": "Dzisiaj",
+      "due": "Na dziś",
+      "todo": "Do zrobienia",
+      "overdue": "Po terminie",
       "loading": "Ładowanie terminów…",
       "error": "Nie udało się wczytać terminów.",
       "empty": "Nie masz nadchodzących terminów."
+    }
+  },
+  "calendar": {
+    "dashboardPreview": "Widoczne są tylko zadania pobrane przez panel ucznia.",
+    "title": "Kalendarz zadań",
+    "monthNavigationLabel": "Przełączanie miesięcy",
+    "previousMonth": "Poprzedni miesiąc",
+    "nextMonth": "Następny miesiąc",
+    "today": "Dzisiaj",
+    "gridLabel": "Terminy zadań w wybranym miesiącu",
+    "loading": "Ładowanie zadań…",
+    "error": "Nie udało się wczytać zadań.",
+    "forbidden": "Nie masz dostępu do kalendarza.",
+    "retry": "Spróbuj ponownie",
+    "monthListTitle": "Wszystkie zadania w tym miesiącu",
+    "monthEmpty": "W tym miesiącu nie ma zadań.",
+    "dayEmpty": "Tego dnia nie ma zadań.",
+    "close": "Zamknij",
+    "open": "Otwórz zadanie",
+    "more": "więcej",
+    "taskWords": {
+      "one": "zadanie",
+      "few": "zadania",
+      "many": "zadań",
+      "other": "zadania"
+    },
+    "mock": {
+      "subjects": [
+        "Matematyka",
+        "Język polski",
+        "Fizyka",
+        "Historia",
+        "Informatyka"
+      ],
+      "homework": "Zadanie domowe: {subject}",
+      "instructions": "Wykonaj ćwiczenia z podręcznika i prześlij rozwiązanie.",
+      "quiz": "Kartkówka z materiału z ostatniego tygodnia",
+      "report": "Referat",
+      "limit": "Maksymalnie dwie strony.",
+      "project": "Projekt grupowy",
+      "presentation": "Prezentacja na zajęciach.",
+      "overnight": "Praca na granicy dnia",
+      "midnight": "Termin po północy czasu polskiego."
     }
   }
 }

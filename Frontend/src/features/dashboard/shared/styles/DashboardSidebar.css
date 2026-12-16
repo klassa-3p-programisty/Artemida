@@ -1,11 +1,11 @@
-/* The active section follows the current URL fragment. */
+/* Highlight the selected dashboard view. */
 .dashboard-sidebar {
   display: flex;
   flex-direction: column;
   padding: 32px 12px 0;
   min-width: 0;
   border-right: 1px solid var(--line);
-  background: #faf6ec;
+  background: #f4f6ea;
   overflow-wrap: anywhere;
 }
 .dashboard-workspace {
@@ -26,11 +26,11 @@
   border-radius: 8px;
   font-size: 18px;
   line-height: 21px;
-  color: #36342a;
+  color: #353d25;
   text-decoration: none;
 }
 .dashboard-sidebar img { flex: none; }
-.dashboard-sidebar :is(a, li > button):hover, .dashboard-sidebar :is(a, li > button):focus-visible { background: #eee6d3; }
+.dashboard-sidebar :is(a, li > button):hover, .dashboard-sidebar :is(a, li > button):focus-visible { background: #e6ebd3; }
 .dashboard-sidebar :is(a, li > button):focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
 .dashboard-sidebar :is(a, li > button)[aria-current] {
   border-radius: 4px 8px 8px 4px;
@@ -51,7 +51,9 @@
 @media (max-width: 52rem) {
   .dashboard-sidebar { padding: 12px; border: 0; border-bottom: 1px solid var(--line); }
   .dashboard-sidebar ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); margin: 0; }
-  .dashboard-workspace, .dashboard-profile { display: none; }
+  .dashboard-workspace { display: none; }
+  .dashboard-profile { margin-top: 12px; }
+  .dashboard-sidebar .sidebar-class { margin-bottom: 0; }
 }
 
 /* Match the profile trigger to the five section links. */
@@ -83,7 +85,28 @@
   font-size: 16px;
   cursor: pointer;
 }
-.sidebar-class > button:hover { background: #d9d9b6; }
+.sidebar-class > button:hover { background: #cdd5b5; }
 @media (max-width: 52rem) {
   .sidebar-class { margin: 12px 0 0; padding-top: 12px; }
 }
+
+/* Counts and logout stay at the right edge even for long labels. */
+.sidebar-count {
+  margin-left: auto;
+  border-radius: 4px;
+  min-width: 28px;
+  padding: 3px 6px;
+  text-align: center;
+  font-size: 15px;
+  background: #e6ebd3;
+}
+.sidebar-logout {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.sidebar-logout:hover { background: var(--sage); }

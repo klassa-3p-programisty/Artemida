@@ -1,3 +1,5 @@
+import expand from '../icons/chevron.svg'
+import { DashboardDialog } from './DashboardDialog'
 import { messages } from '../../../../i18n'
 import '../styles/DashboardList.css'
 
@@ -41,7 +43,13 @@ export function UnreadMessages({ status, items = [] }) {
   // Keep the heading visible while the section changes state.
   return (
     <section className="dashboard-list dashboard-inbox" aria-labelledby="unread-messages-title">
-      <h2 id="unread-messages-title">{labels.title}</h2>
+      <header>
+        <h2 id="unread-messages-title">{labels.title}</h2>
+        <DashboardDialog title={labels.title}
+          trigger={<img src={expand} alt={labels.title} width="22" height="22" />}>
+          {content}
+        </DashboardDialog>
+      </header>
       {content}
     </section>
   )

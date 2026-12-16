@@ -1,7 +1,7 @@
 // Pure date helpers for the calendar. No React, no Vite-only APIs, so they can
 // be unit-tested with `node --test`.
 
-export const CALENDAR_LOCALE = "pl-PL";
+import { locale as CALENDAR_LOCALE } from "../../i18n/locale.js";
 // Same zone the dashboard uses for deadlines. A deadline belongs to the
 // calendar day it falls on in this zone, not in the browser's zone.
 export const CALENDAR_TIME_ZONE = "Europe/Warsaw";

@@ -11,31 +11,46 @@
 .dashboard-list h2 { margin: 0 0 12px; font-size: 22px; font-weight: 400; line-height: 26px; }
 .dashboard-list ul { list-style: none; padding: 0; margin: 0; }
 .dashboard-list li { padding-block: 14px; }
-.dashboard-list li:not(:last-child) { border-bottom: 1px solid #eee7d7; }
+.dashboard-list li:not(:last-child) { border-bottom: 1px solid #e6ebd3; }
 .dashboard-list li:last-child { padding-bottom: 0; }
 .dashboard-list li p { margin: 3px 0 0; color: var(--muted); font-size: 15px; line-height: 19px; }
-.dashboard-list > p { padding: 12px; background: #faf6ec; border-radius: 8px; color: var(--secondary); }
+.dashboard-list > p { padding: 12px; background: #f4f6ea; border-radius: 8px; color: var(--secondary); }
 .dashboard-list > p[role="alert"] { color: #702e28; background: #f1e2e0; }
 
 /* Allow conversation previews and long Polish names to wrap. */
 .dashboard-inbox h2 { margin-bottom: 4px; }
 .dashboard-inbox li {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
 }
 .message-avatar {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   font-size: 15px;
-  background: #f6e7cf;
-  color: #94621a;
+  background: var(--sage);
+  color: #3f5121;
 }
 .dashboard-inbox li:nth-child(3n+2) .message-avatar { background: #e3eee9; color: #2f6b57; }
-.dashboard-inbox li:nth-child(3n) .message-avatar { background: #f1e2e0; color: #9a4a3f; }
+.dashboard-inbox li:nth-child(3n) .message-avatar { background: #f6e7cf; color: #94621a; }
 .message-meta { display: grid; justify-items: end; gap: 8px; font-size: 15px; line-height: 19px; color: var(--muted); }
 .message-meta span { width: 8px; height: 8px; border-radius: 50%; background: #6e8b3d; }
+
+.dashboard-inbox > header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dashboard-inbox > header > button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.dashboard-inbox li { font-size: 18px; line-height: 22px; gap: 14px; }
+.dashboard-inbox li p { font-size: 16px; }

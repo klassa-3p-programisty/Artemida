@@ -2,8 +2,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { CalendarApi } from "../api/calendar.api";
 
-export function useCalendarAssignments({ from, to }) {
+export function useCalendarAssignments({ from, to, enabled = true }) {
   return useQuery({
+    enabled,
     queryKey: ["calendar", "assignments", from, to],
     queryFn: ({ signal }) => CalendarApi.getAssignments({ from, to, signal }),
     staleTime: 60_000,

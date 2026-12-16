@@ -1,3 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b07b2a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-  <path transform="matrix(1 0 0 1 4.4127 3)" d="M 4.5873 0 L 10.5873 0 M 5.5873 0 L 5.5873 6 L 0.0873 16 C 0.0097 16.2174 -0.0167 16.4497 0.0102 16.679 C 0.0371 16.9082 0.1165 17.1282 0.2423 17.3217 C 0.3681 17.5153 0.5369 17.6771 0.7355 17.7948 C 0.9341 17.9124 1.1571 17.9827 1.3873 18 L 13.7873 18 C 14.0175 17.9827 14.2405 17.9124 14.4391 17.7948 C 14.6377 17.6771 14.8065 17.5153 14.9323 17.3217 C 15.058 17.1282 15.1375 16.9082 15.1644 16.679 C 15.1913 16.4497 15.1649 16.2174 15.0873 16 L 9.5873 6 L 9.5873 0"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<path id="Vector" d="M7 3H17C18.1046 3 19 3.89543 19 5V19C19 20.1046 18.1046 21 17 21H7C5.89543 21 5 20.1046 5 19V5C5 3.89543 5.89543 3 7 3Z" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke="#2F6B57"/>
+<path id="Vector_2" d="M9 3V5H15V3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke="#2F6B57"/>
+</g>
 </svg>

@@ -11,10 +11,10 @@
 .dashboard-notifications h2 { margin: 0 0 12px; font-size: 22px; font-weight: 400; line-height: 26px; }
 .dashboard-notifications ul { list-style: none; padding: 0; margin: 0; }
 .dashboard-notifications li { padding-block: 14px; }
-.dashboard-notifications li:not(:last-child) { border-bottom: 1px solid #eee7d7; }
+.dashboard-notifications li:not(:last-child) { border-bottom: 1px solid #e6ebd3; }
 .dashboard-notifications li:last-child { padding-bottom: 0; }
 .dashboard-notifications li p { margin: 3px 0 0; color: var(--muted); font-size: 15px; line-height: 19px; }
-.dashboard-notifications > p { padding: 12px; background: #faf6ec; border-radius: 8px; color: var(--secondary); }
+.dashboard-notifications > p { padding: 12px; background: #f4f6ea; border-radius: 8px; color: var(--secondary); }
 .dashboard-notifications > p[role="alert"] { color: #702e28; background: #f1e2e0; }
 .dashboard-notifications ul { list-style: disc; padding-inline-start: 20px; }
 .dashboard-notifications li::marker { color: var(--olive); }

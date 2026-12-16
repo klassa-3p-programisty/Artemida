@@ -21,6 +21,7 @@ export function NewAssignments({ status, assignments = [] }) {
           <li key={assignment.id}>
             <strong>{assignment.title}</strong>
             <p>{assignment.subjectName}</p>
+            {assignment.description && <p>{assignment.description}</p>}
           </li>
         ))}
       </ul>
@@ -30,7 +31,7 @@ export function NewAssignments({ status, assignments = [] }) {
   // Keep the heading visible during loading, empty and error states.
   return (
     <section className="dashboard-list" aria-labelledby="new-assignments-title">
-      <h2 id="new-assignments-title">{labels.title}</h2>
+      <h2 id="new-assignments-title">{messages.dashboard.studentMenu.newAssignments}</h2>
       {content}
     </section>
   )

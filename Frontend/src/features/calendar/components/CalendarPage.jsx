@@ -21,15 +21,19 @@ import CalendarHeader from "./CalendarHeader";
 import DayAssignmentsDialog from "./DayAssignmentsDialog";
 
 // getAssignmentHref(assignment) is optional: pass it once the task page route exists.
-export default function CalendarPage({ getAssignmentHref }) {
+export default function CalendarPage({ getAssignmentHref, dashboardTasks }) {
   const [todayKey] = useState(getTodayKey);
   const [month, setMonth] = useState(() => getMonthFromKey(todayKey));
   const [selectedKey, setSelectedKey] = useState(null);
 
   const cells = useMemo(() => buildMonthGrid(month), [month]);
   const { from, to } = getGridRange(cells);
-  const { data, isPending, isError, error, isPlaceholderData, refetch } =
-    useCalendarAssignments({ from, to });
+  // The dashboard already has the available assignments for this student.
+  const query = useCalendarAssignments({ from, to, enabled: !dashboardTasks });
+  const { isPlaceholderData, error, refetch } = query;
+  const isPending = !dashboardTasks && query.isPending;
+  const isError = !dashboardTasks && query.isError;
+  const data = dashboardTasks ?? query.data;
 
   const assignmentsByDay = useMemo(() => groupByDateKey(data ?? []), [data]);
   const monthAssignments = useMemo(
@@ -94,6 +98,7 @@ export default function CalendarPage({ getAssignmentHref }) {
   return (
     <main className={styles.page} aria-busy={isPlaceholderData}>
       <h1 className={styles.title}>{t.title}</h1>
+      {dashboardTasks && <p>{t.dashboardPreview}</p>}
       <CalendarHeader
         title={formatMonthTitle(month)}
         onPrevious={() => showMonth(shiftMonth(month, -1))}

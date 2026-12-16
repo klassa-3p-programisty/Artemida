@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#36342a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-  <path transform="matrix(1 0 0 1 8 4)" d="M 8 4 C 8 6.2091 6.2091 8 4 8 C 1.7909 8 0 6.2091 0 4 C 0 1.7909 1.7909 0 4 0 C 6.2091 0 8 1.7909 8 4 Z"/>
-  <path transform="matrix(1 0 0 1 4 13)" d="M 0 8 C 0 5.8783 0.8429 3.8434 2.3431 2.3431 C 3.8434 0.8429 5.8783 0 8 0 C 10.1217 0 12.1566 0.8429 13.6569 2.3431 C 15.1571 3.8434 16 5.8783 16 8"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<path id="Vector" d="M16 8C16 10.2091 14.2091 12 12 12C9.79086 12 8 10.2091 8 8C8 5.79086 9.79086 4 12 4C14.2091 4 16 5.79086 16 8Z" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke="#353D25"/>
+<path id="Vector_2" d="M4 21C4 18.8783 4.84285 16.8434 6.34315 15.3431C7.84344 13.8429 9.87827 13 12 13C14.1217 13 16.1566 13.8429 17.6569 15.3431C19.1571 16.8434 20 18.8783 20 21" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke="#353D25"/>
+</g>
 </svg>
