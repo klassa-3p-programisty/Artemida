@@ -45,7 +45,9 @@ export function StudentDashboard({
   // Count only loaded previews. Missing data must stay distinct from an empty list.
   const stats = {
     newAssignments: newAssignments.status === 'ready' ? newAssignments.items.length : '-',
-    unreadMessages: unreadMessages.status === 'ready' ? unreadMessages.items.length : '-',
+    unreadMessages: unreadMessages.status === 'ready'
+      ? unreadMessages.items.length
+      : labels.unreadMessages[unreadMessages.status],
     dueThisWeek: deadlines.status === 'ready' ? countDueThisWeek(deadlines.items, today) : '-',
   }
 
@@ -60,7 +62,13 @@ export function StudentDashboard({
 
   const panels = {
     newAssignments: <NewAssignments status={newAssignments.status} assignments={Array.from(tasks.values())} />,
-    notifications: <DashboardNotifications status={notifications.status} notifications={notifications.items} />,
+    notifications: (
+      <DashboardNotifications
+        status={notifications.status}
+        notifications={notifications.items}
+        retry={notifications.retry}
+      />
+    ),
     unreadMessages: <UnreadMessages status={unreadMessages.status} items={unreadMessages.items} />,
     upcomingDeadlines: <UpcomingDeadlines status={deadlines.status} assignments={deadlines.items} now={today} />,
   }
@@ -68,7 +76,7 @@ export function StudentDashboard({
   const notice = retry ? (
     <div className="dashboard-notice" role="alert">
       {labels.loadError}
-      <button type="button" onClick={() => retry()}>{messages.calendar.retry}</button>
+      <button type="button" onClick={() => retry()}>{labels.retry}</button>
     </div>
   ) : missingClass ? (
     <p className="dashboard-notice">{labels.noClass}</p>
@@ -110,7 +118,7 @@ export function StudentDashboard({
                 kind="unreadMessages"
                 label={labels.stats.unreadMessages}
                 value={stats.unreadMessages}
-                caption={labels.statCaptions.unreadMessages}
+                caption={unreadMessages.status === 'ready' ? labels.statCaptions.unreadMessages : null}
             />
             <StatCard
                 kind="dueThisWeek"
@@ -124,8 +132,9 @@ export function StudentDashboard({
       <DueTodayBanner status={deadlines.status} assignments={deadlines.items} now={today} />
 
       <div className="dashboard-sections">
-        {!missingClass && panels.upcomingDeadlines}
+        {missingClass ? panels.notifications : panels.upcomingDeadlines}
         {panels.unreadMessages}
+        {!missingClass && notifications.retry && panels.notifications}
       </div>
     </main>
   )

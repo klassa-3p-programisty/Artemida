@@ -18,3 +18,13 @@
 .dashboard-notifications > p[role="alert"] { color: #702e28; background: #f1e2e0; }
 .dashboard-notifications ul { list-style: disc; padding-inline-start: 20px; }
 .dashboard-notifications li::marker { color: var(--olive); }
+.dashboard-notifications > button {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--olive);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}

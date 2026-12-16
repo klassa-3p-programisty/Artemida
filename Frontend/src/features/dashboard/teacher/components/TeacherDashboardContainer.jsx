@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
 import { TeacherDashboard } from './TeacherDashboard'
 import { getDashboard } from '../../api/getDashboard'
+import { getInbox } from '../../shared/dashboardLists'
 
 
 // Keep the loading state distinct from a successfully loaded empty queue.
 const initialState = {
-  status: 'loading',
-  submissions: [],
-  notifications: [],
+  submissions: { status: 'loading', items: [] },
+  notifications: { status: 'loading', items: [] },
+  unreadMessages: { status: 'loading', items: [] },
+}
+
+// Validate each section separately so one malformed list cannot hide the others.
+function teacherList(items) {
+  return Array.isArray(items) ? { status: 'ready', items } : { status: 'error', items: [] }
 }
 
 export function TeacherDashboardContainer() {
@@ -21,24 +27,18 @@ export function TeacherDashboardContainer() {
       try {
         const data = await getDashboard({ signal: controller.signal })
 
-        if (
-          !Array.isArray(data?.waitingSubmissions) ||
-          !Array.isArray(data?.unreadNotification)
-        ) {
-          throw new Error('Invalid teacher dashboard response')
-        }
-
         if (!controller.signal.aborted) {
           setDashboard({
-            status: 'ready',
-            submissions: data.waitingSubmissions,
-            notifications: data.unreadNotification,
+            submissions: teacherList(data?.waitingSubmissions),
+            notifications: teacherList(data?.unreadNotification),
+            unreadMessages: getInbox(data?.unreadMessages),
           })
         }
       } catch {
         // Only update the cards while this dashboard is still mounted.
         if (!controller.signal.aborted) {
-          setDashboard({ ...initialState, status: 'error' })
+          const failed = { status: 'error', items: [] }
+          setDashboard({ submissions: failed, notifications: failed, unreadMessages: failed })
         }
       }
     }
@@ -47,12 +47,5 @@ export function TeacherDashboardContainer() {
     return () => controller.abort()
   }, [])
 
-  // The dashboard endpoint provides no inbox data for the teacher.
-  return (
-    <TeacherDashboard
-      submissions={{ status: dashboard.status, items: dashboard.submissions }}
-      unreadMessages={{ status: 'unavailable', items: [] }}
-      notifications={{ status: dashboard.status, items: dashboard.notifications }}
-    />
-  )
+  return <TeacherDashboard {...dashboard} />
 }

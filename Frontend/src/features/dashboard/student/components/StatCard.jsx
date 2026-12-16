@@ -20,8 +20,8 @@ export function StatCard({ kind, label, value, caption }) {
       </dt>
 
       <dd>
-        <span className="dashboard-stat-value">{value}</span>
-        <span className="dashboard-stat-caption">{caption}</span>
+        <span className={caption ? 'dashboard-stat-value' : 'dashboard-stat-status'}>{value}</span>
+        {caption && <span className="dashboard-stat-caption">{caption}</span>}
       </dd>
     </div>
   )

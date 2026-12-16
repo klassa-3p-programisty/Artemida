@@ -12,6 +12,7 @@
 
   "dashboard": {
     "appName": "ARTEMIDA",
+    "retry": "Spróbuj ponownie",
     "noClass": "Konto nie jest przypisane do klasy. Zadania i terminy pojawią się po przypisaniu do klasy.",
     "loadError": "Nie udało się pobrać danych panelu. Sprawdź połączenie i stan logowania.",
     "workspace": "Twój obszar roboczy",
@@ -82,7 +83,7 @@
       "empty": "Nie masz nowych zadań."
     },
     "unreadMessages": {
-      "unavailable": "Dane o wiadomościach są niedostępne.",
+      "unavailable": "Brak danych o wiadomościach dla tego konta.",
       "title": "Nieprzeczytane wiadomości",
       "loading": "Ładowanie wiadomości…",
       "error": "Nie udało się wczytać wiadomości.",

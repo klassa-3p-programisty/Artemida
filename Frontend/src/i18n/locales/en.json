@@ -11,6 +11,7 @@
   },
   "dashboard": {
     "appName": "ARTEMIDA",
+    "retry": "Try again",
     "noClass": "No class is assigned to this account. Tasks and deadlines will appear once you join a class.",
     "loadError": "Could not load dashboard data. Check your connection and sign-in status.",
     "workspace": "Your workspace",
@@ -85,7 +86,7 @@
       "empty": "You have no new assignments."
     },
     "unreadMessages": {
-      "unavailable": "Messages are currently unavailable.",
+      "unavailable": "No message data was provided for this account.",
       "title": "Recent conversations",
       "loading": "Loading messages…",
       "error": "Could not load messages.",

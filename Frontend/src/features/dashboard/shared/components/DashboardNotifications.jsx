@@ -6,6 +6,7 @@ import '../styles/DashboardNotifications.css'
 export function DashboardNotifications({
   status,
   notifications = [],
+  retry,
   labels = messages.dashboard.notifications,
 }) {
   let content
@@ -14,7 +15,12 @@ export function DashboardNotifications({
   if (status === 'loading') {
     content = <p role="status">{labels.loading}</p>
   } else if (status === 'error') {
-    content = <p role="alert">{labels.error}</p>
+    content = (
+      <>
+        <p role="alert">{labels.error}</p>
+        {retry && <button type="button" onClick={() => retry()}>{messages.dashboard.retry}</button>}
+      </>
+    )
   } else if (notifications.length === 0) {
     content = <p>{labels.empty}</p>
   } else {

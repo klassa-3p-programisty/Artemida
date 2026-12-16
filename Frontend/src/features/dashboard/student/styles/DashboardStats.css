@@ -56,6 +56,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.dashboard-stat-status {
+  display: block;
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
 .dashboard-stat-caption {
   display: block;
   margin-top: 4px;
