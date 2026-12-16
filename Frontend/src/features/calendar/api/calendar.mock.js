@@ -1,7 +1,15 @@
-import { parseDateKey, toDateKey } from "../calendarDates";
+import { getTodayKey, parseDateKey, toDateKey } from "../calendarDates";
 
 const MOCK_DELAY_MS = 300;
-const SUBJECTS = ["Matematyka", "Język polski", "Fizyka", "Historia", "Informatyka"];
+
+// [title, subject, teacher]
+const HOMEWORK = [
+  ["Short quiz", "Mathematics", "Marian Nowak"],
+  ["Cell structure test", "Biology", "Anna Kowalska"],
+  ["Essay: causes of the war", "History", "Ewa Maj"],
+  ["Lab report", "Physics", "Piotr Zieliński"],
+  ["Reading journal", "English", "Tomasz Lis"],
+];
 
 function* iterateKeys(from, to) {
   const start = parseDateKey(from);
@@ -15,24 +23,29 @@ function* iterateKeys(from, to) {
 }
 
 // Deterministic fake assignments for the requested range, same shape as the
-// planned backend response: { id, title, description, deadline, subjectName }.
+// planned backend response:
+// { id, title, description, deadline, subjectName, teacherName, isSubmitted }.
 export async function getMockAssignments({ from, to }) {
   await new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
 
+  const todayKey = getTodayKey();
   const items = [];
 
   for (const { key, date } of iterateKeys(from, to)) {
     const day = date.getUTCDate();
     const base = Number(key.replaceAll("-", "")) * 10;
-    const subject = SUBJECTS[day % SUBJECTS.length];
 
     if (day % 4 === 0) {
+      const [title, subjectName, teacherName] = HOMEWORK[day % HOMEWORK.length];
       items.push({
         id: base + 1,
-        title: `Zadanie domowe: ${subject}`,
-        description: "Wykonaj ćwiczenia z podręcznika i prześlij rozwiązanie.",
+        title,
+        description: "Complete the tasks from the textbook and upload your solution.",
         deadline: `${key}T20:59:00Z`,
-        subjectName: subject,
+        subjectName,
+        teacherName,
+        isSubmitted: day % 8 === 0,
+        attachments: [{ id: 1, name: "Worksheet.pdf", sizeBytes: 348160, url: null }],
       });
     }
 
@@ -41,24 +54,30 @@ export async function getMockAssignments({ from, to }) {
       items.push(
         {
           id: base + 2,
-          title: "Kartkówka z materiału z ostatniego tygodnia",
+          title: "Vocabulary quiz",
           description: null,
           deadline: `${key}T09:00:00Z`,
-          subjectName: "Matematyka",
+          subjectName: "English",
+          teacherName: "Tomasz Lis",
+          isSubmitted: false,
         },
         {
           id: base + 3,
-          title: "Referat",
-          description: "Maksymalnie dwie strony.",
+          title: "Short presentation",
+          description: "Maximum five slides.",
           deadline: `${key}T12:30:00Z`,
-          subjectName: "Historia",
+          subjectName: "History",
+          teacherName: "Ewa Maj",
+          isSubmitted: false,
         },
         {
           id: base + 4,
-          title: "Projekt grupowy",
-          description: "Prezentacja na zajęciach.",
+          title: "Group project",
+          description: "Present your results in class.",
           deadline: `${key}T18:00:00Z`,
-          subjectName: "Informatyka",
+          subjectName: "Computer Science",
+          teacherName: "Piotr Zieliński",
+          isSubmitted: false,
         },
       );
     }
@@ -67,10 +86,27 @@ export async function getMockAssignments({ from, to }) {
     if (day % 11 === 0) {
       items.push({
         id: base + 5,
-        title: "Praca na granicy dnia",
-        description: "Termin po północy czasu polskiego.",
+        title: "Late deadline",
+        description: "Due after midnight Polish time.",
         deadline: `${key}T23:30:00Z`,
-        subjectName: "Fizyka",
+        subjectName: "Physics",
+        teacherName: "Piotr Zieliński",
+        isSubmitted: false,
+      });
+    }
+
+    // Always one assignment due today, to see the "Due today" card.
+    if (key === todayKey) {
+      items.push({
+        id: base + 6,
+        title: "Quadratic equations — worksheet 4",
+        description:
+          "Solve all ten equations and show your steps. Attach a clear scan or photo of your work.",
+        deadline: `${key}T15:00:00Z`,
+        subjectName: "Mathematics",
+        teacherName: "Marian Nowak",
+        isSubmitted: false,
+        attachments: [{ id: 1, name: "Worksheet_4_quadratics.pdf", sizeBytes: 348160, url: null }],
       });
     }
   }

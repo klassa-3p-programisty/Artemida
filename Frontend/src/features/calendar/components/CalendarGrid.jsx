@@ -5,7 +5,14 @@ import CalendarDay from "./CalendarDay";
 
 const WEEKDAYS = getWeekdayLabels();
 
-export default function CalendarGrid({ cells, todayKey, assignmentsByDay, onSelectDay }) {
+export default function CalendarGrid({
+  cells,
+  todayKey,
+  assignmentsByDay,
+  selectedId,
+  onSelectAssignment,
+  onShowDay,
+}) {
   return (
     <div>
       <ol className={styles.weekdays} aria-hidden="true">
@@ -20,9 +27,11 @@ export default function CalendarGrid({ cells, todayKey, assignmentsByDay, onSele
           <CalendarDay
             key={cell.key}
             cell={cell}
-            isToday={cell.key === todayKey}
+            todayKey={todayKey}
             assignments={assignmentsByDay[cell.key] ?? []}
-            onSelect={onSelectDay}
+            selectedId={selectedId}
+            onSelectAssignment={onSelectAssignment}
+            onShowDay={onShowDay}
           />
         ))}
       </ol>

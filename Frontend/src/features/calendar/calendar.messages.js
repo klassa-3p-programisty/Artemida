@@ -1,30 +1,50 @@
-import { CALENDAR_LOCALE } from "./calendarDates";
-
-// Calendar-only strings. They live here (not in i18n/locales/pl.json) so this
-// branch does not touch a file that other branches edit; move them into the
-// shared locale once the i18n setup is merged.
+// Calendar-only strings (English, as in the design). They live here, not in
+// the shared locale files, so this feature does not touch files that other
+// branches edit; move them into the shared i18n once it is merged.
 export const calendarMessages = {
-  title: "Kalendarz zadań",
-  monthNavigationLabel: "Przełączanie miesięcy",
-  previousMonth: "Poprzedni miesiąc",
-  nextMonth: "Następny miesiąc",
-  today: "Dzisiaj",
-  gridLabel: "Terminy zadań w wybranym miesiącu",
-  loading: "Ładowanie zadań…",
-  error: "Nie udało się wczytać zadań.",
-  forbidden: "Nie masz dostępu do kalendarza.",
-  retry: "Spróbuj ponownie",
-  monthListTitle: "Wszystkie zadania w tym miesiącu",
-  monthEmpty: "W tym miesiącu nie ma zadań.",
-  dayEmpty: "Tego dnia nie ma zadań.",
-  close: "Zamknij",
-  open: "Otwórz zadanie",
-  more: "więcej",
+  title: "Calendar",
+  subtitle: "Every deadline and event, one month at a time.",
+  monthNavigationLabel: "Change month",
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  today: "Today",
+  showAll: "Show all homeworks",
+  gridLabel: "Assignment deadlines in the selected month",
+  loading: "Loading assignments…",
+  error: "Couldn't load assignments.",
+  forbidden: "You don't have access to the calendar.",
+  retry: "Try again",
+  more: "more",
+  open: "Open assignment",
+  panelEmpty: "Select an assignment to see its details.",
+  listEmpty: "No homeworks here.",
+  allInMonth: (month) => `All homeworks · ${month}`,
+  allDay: "All day",
+  facts: {
+    date: "Date",
+    deadline: "Deadline",
+    teacher: "Teacher",
+    subject: "Subject",
+    due: "Due",
+    status: "Status",
+  },
+  tone: {
+    done: "Submitted",
+    today: "Due today",
+    overdue: "Overdue",
+    upcoming: "Upcoming",
+  },
+  modal: {
+    close: "Close",
+    closeLabel: "Close details",
+    submitted: "Submitted",
+    notSubmitted: "Not submitted",
+    files: (count) => `${count} ${count === 1 ? "file" : "files"}`,
+    download: (name) => `Download ${name}`,
+    uploadTitle: "Add your work",
+    uploadHint: "PDF, JPG or PNG",
+    uploadUnavailable: "Uploading work is not connected yet.",
+    badType: "Only PDF, JPG or PNG files are allowed.",
+    tooBig: (megabytes) => `The file is too large (max ${megabytes} MB).`,
+  },
 };
-
-const taskForms = new Intl.PluralRules(CALENDAR_LOCALE);
-const taskWords = { one: "zadanie", few: "zadania", many: "zadań", other: "zadania" };
-
-export function formatTaskCount(count) {
-  return `${count} ${taskWords[taskForms.select(count)]}`;
-}
