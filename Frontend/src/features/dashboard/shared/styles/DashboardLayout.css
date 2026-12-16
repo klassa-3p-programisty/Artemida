@@ -1,11 +1,11 @@
-/* Group 5 desktop geometry, shared by the three role layouts. */
+/* CodeTea dashboard colours and geometry, shared by the three role layouts. */
 .dashboard-body, .dashboard-topbar {
-  --ink: #26241a;
-  --secondary: #5c5848;
-  --muted: #736e5b;
-  --line: #e3dac4;
+  --ink: #1f2614;
+  --secondary: #6e7563;
+  --muted: #6e7563;
+  --line: #e1e6d0;
   --olive: #556b2f;
-  --sage: #e5e3c6;
+  --sage: #e1e6d0;
   color: var(--ink);
   font: 400 17px/20px Inter, Arial, sans-serif;
 }
@@ -14,7 +14,7 @@
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
   min-height: calc(100vh - 72px);
-  background: #f3eee2;
+  background: #edf0e2;
 }
 .student-dashboard, .teacher-dashboard, .admin-dashboard {
   min-width: 0;
@@ -37,7 +37,6 @@
   align-items: flex-end;
   gap: 12px 24px;
 }
-.student-dashboard-heading h1 span { color: #6e8b3d; }
 .student-dashboard-heading p {
   margin-top: 6px;
   color: var(--secondary);
@@ -54,11 +53,11 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, 50% - 10px)), 1fr));
   align-items: start;
-  gap: 20px;
+  gap: 24px;
 }
 .student-dashboard .dashboard-sections { grid-template-columns: minmax(0, 1fr); }
 @container (min-width: 56rem) {
-  .student-dashboard .dashboard-sections { grid-template-columns: minmax(0, 692fr) minmax(0, 400fr); }
+  .student-dashboard .dashboard-sections { grid-template-columns: minmax(0, 708fr) minmax(0, 380fr); }
 }
 
 /* Keep the deadline alongside the task and subject. */
@@ -68,17 +67,17 @@
   align-items: center;
   gap: 12px 16px;
   padding: 20px clamp(16px, 3vw, 24px);
-  min-height: 94px;
-  margin-bottom: 20px;
+  min-height: 102px;
+  margin-bottom: 28px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #f8f3e6;
+  background: #f4f6ea;
 }
 .dashboard-reminder-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   background: var(--sage);
   border-radius: 50%;
 }
@@ -88,7 +87,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  font: 400 19px/23px Inter, Arial, sans-serif;
+  font: 400 21.5px/26px Inter, Arial, sans-serif;
 }
 .due-today-banner h2 span {
   padding: 4px 8px;
@@ -109,15 +108,21 @@
   gap: 8px;
   padding: 12px 18px;
   min-height: 48px;
-  border: 1px solid #d6ccb2;
+  border: 1px solid #cdd5b5;
   border-radius: 8px;
   background: white;
-  color: #36342a;
+  color: #353d25;
   font: inherit;
   cursor: pointer;
 }
-.due-today-banner > button { min-width: min(100%, 207px); }
-.due-today-banner > button:hover, .dashboard-dialog button:hover { background: #faf6ec; }
+.due-today-banner > button {
+  min-width: min(100%, 205px);
+  background: var(--olive);
+  color: white;
+  border: none;
+}
+.due-today-banner > button:hover { background: #3f5121; }
+.dashboard-dialog button:hover { background: #f4f6ea; }
 .dashboard-body button:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
 
 /* Use a native modal for actions without a dedicated route. */
@@ -137,4 +142,25 @@
 .dashboard-dialog form { margin-top: 20px; text-align: end; }
 @media (max-width: 52rem) {
   .dashboard-body { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
+
+/* Keep API feedback visible above the selected dashboard view. */
+.dashboard-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: #fbefd6;
+}
+.dashboard-notice button {
+  padding: 8px 12px;
+  color: white;
+  background: var(--olive);
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
 }

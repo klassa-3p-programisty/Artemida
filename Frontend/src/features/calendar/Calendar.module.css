@@ -15,7 +15,10 @@
   --cal-accent-strong: #46592a;
 
   box-sizing: border-box;
-  min-height: 100vh;
+  width: 100%;
+  min-width: 0;
+  max-width: 72rem;
+  margin: 0 auto;
   padding: 24px;
   background: var(--cal-bg);
   color: var(--cal-text);

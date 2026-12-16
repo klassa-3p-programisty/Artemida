@@ -6,7 +6,7 @@ import { locale, messages } from '../../../../i18n'
 const timeZone = 'Europe/Warsaw'
 
 // Compare calendar dates in the school's time zone.
-const dayFormatter = new Intl.DateTimeFormat('pl-PL', {
+const dayFormatter = new Intl.DateTimeFormat(locale === 'en-GB' ? 'en-US' : locale, {
   timeZone,
   year: 'numeric',
   month: '2-digit',
@@ -14,9 +14,9 @@ const dayFormatter = new Intl.DateTimeFormat('pl-PL', {
 })
 
 // Display the time using the interface language.
-const timeFormatter = new Intl.DateTimeFormat(locale, {
+const timeFormatter = new Intl.DateTimeFormat(locale === 'en-GB' ? 'en-US' : locale, {
   timeZone,
-  hour: '2-digit',
+  hour: 'numeric',
   minute: '2-digit',
 })
 
@@ -48,14 +48,14 @@ export function DueTodayBanner({ status, assignments = [], now = new Date() }) {
   const labels = messages.dashboard
   const due = (
     <time dateTime={nearestAssignment.deadline}>
-      {labels.dueBy} {dayFormatter.format(nearestTime)}, {timeFormatter.format(nearestTime)}
+      {labels.dueBy} {timeFormatter.format(nearestTime)}
     </time>
   )
 
   return (
     <aside className="due-today-banner" aria-labelledby="due-today-title">
       <span className="dashboard-reminder-icon">
-        <img src={reminder} alt="" width="24" height="24" />
+        <img src={reminder} alt="" width="26" height="26" />
       </span>
       <div>
         <h2 id="due-today-title">

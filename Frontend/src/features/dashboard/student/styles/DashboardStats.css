@@ -1,5 +1,5 @@
 .dashboard-stats {
-  margin-block-end: 20px;
+  margin-block-end: 28px;
   color: var(--ink);
 }
 
@@ -22,14 +22,14 @@
 }
 
 /* Use the desktop card height as a minimum so translations can wrap. */
-/* Reserve the left side of the card for the 52px icon tile. */
+/* Reserve the left side of the card for the 56px icon tile. */
 .dashboard-stat-card {
   position: relative;
   box-sizing: border-box;
   min-width: 0;
-  min-height: 138px;
-  padding: 20px;
-  padding-inline-start: 88px;
+  min-height: 147px;
+  padding: 22px;
+  padding-inline-start: 94px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
@@ -38,21 +38,21 @@
 
 .dashboard-stat-card dt {
   color: var(--secondary);
-  font-size: 17px;
-  line-height: 20px;
+  font-size: 18px;
+  line-height: 22px;
 }
 
 .dashboard-stat-card dd {
-  margin: 4px 0 0;
+  margin: 3px 0 0;
 }
 
 /* Keep the number and its caption on separate lines. */
 .dashboard-stat-value {
   display: block;
   color: var(--ink);
-  font-size: 40px;
+  font-size: 44px;
   font-weight: 400;
-  line-height: 48px;
+  line-height: 52px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -64,16 +64,16 @@
   line-height: 20px;
 }
 
-/* Center a 24px symbol inside the colored tile. */
+/* Center a 28px symbol inside the colored tile. */
 .dashboard-stat-icon {
   position: absolute;
-  inset-block-start: 20px;
-  inset-inline-start: 20px;
+  inset-block-start: 22px;
+  inset-inline-start: 22px;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 10px;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
   background: var(--sage);
 }
 

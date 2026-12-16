@@ -2,11 +2,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { CalendarApi } from "../api/calendar.api";
 
-// A retry cannot fix these: not signed in, no access, not found.
-const NO_RETRY_STATUSES = [401, 403, 404];
-
-export function useCalendarAssignments({ from, to }) {
+export function useCalendarAssignments({ from, to, enabled = true }) {
   return useQuery({
+    enabled,
     queryKey: ["calendar", "assignments", from, to],
     queryFn: ({ signal }) => CalendarApi.getAssignments({ from, to, signal }),
     staleTime: 60_000,

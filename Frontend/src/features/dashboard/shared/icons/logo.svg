@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#ffffff" stroke-width="1.8333" stroke-linecap="round" stroke-linejoin="round">
-  <path transform="matrix(1 0 0 1 1.8333 3.6667)" d="M 0 0 L 6.4167 0 C 7.146 0 7.8455 0.2897 8.3612 0.8055 C 8.8769 1.3212 9.1667 2.0207 9.1667 2.75 L 9.1667 14.6667 C 9.1667 14.1804 8.9735 13.7141 8.6297 13.3703 C 8.2859 13.0265 7.8196 12.8333 7.3333 12.8333 L 0 12.8333 L 0 0 Z"/>
-  <path transform="matrix(1 0 0 1 11 3.6667)" d="M 9.1667 0 L 2.75 0 C 2.0207 0 1.3212 0.2897 0.8055 0.8055 C 0.2897 1.3212 0 2.0207 0 2.75 L 0 14.6667 C 0 14.1804 0.1932 13.7141 0.537 13.3703 C 0.8808 13.0265 1.3471 12.8333 1.8333 12.8333 L 9.1667 12.8333 L 9.1667 0 Z"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<path id="Vector" d="M1.83333 3.66667H8.25C8.97935 3.66667 9.67882 3.9564 10.1945 4.47212C10.7103 4.98785 11 5.68732 11 6.41667V18.3333C11 17.8471 10.8068 17.3808 10.463 17.037C10.1192 16.6932 9.6529 16.5 9.16667 16.5H1.83333V3.66667Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path id="Vector_2" d="M20.1667 3.66667H13.75C13.0207 3.66667 12.3212 3.9564 11.8055 4.47212C11.2897 4.98785 11 5.68732 11 6.41667V18.3333C11 17.8471 11.1932 17.3808 11.537 17.037C11.8808 16.6932 12.3471 16.5 12.8333 16.5H20.1667V3.66667Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+</g>
 </svg>

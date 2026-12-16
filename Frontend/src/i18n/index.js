@@ -1,4 +1,6 @@
+import en from './locales/en.json'
 import pl from './locales/pl.json'
+import { language } from './locale.js'
 
-export const messages = pl
-export const locale = 'pl-PL'
+export { locale } from './locale.js'
+export const messages = language === 'pl' ? pl : en

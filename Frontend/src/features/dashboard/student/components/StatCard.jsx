@@ -14,7 +14,7 @@ export function StatCard({ kind, label, value, caption }) {
           className={`dashboard-stat-icon dashboard-stat-icon--${kind}`}
           aria-hidden="true"
         >
-          <img src={statIcons[kind]} width="24" height="24" alt="" />
+          <img src={statIcons[kind]} width="28" height="28" alt="" />
         </span>
         {label}
       </dt>

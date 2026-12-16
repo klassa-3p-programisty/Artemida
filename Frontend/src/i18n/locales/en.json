@@ -1,0 +1,153 @@
+{
+  "dashboardSession": {
+    "logout": "Sign out",
+    "loggingOut": "Signing out…",
+    "logoutError": "Could not sign out. Please try again.",
+    "loading": "Checking your session…",
+    "signedOut": "Sign in to open your dashboard.",
+    "error": "Could not check your session. Refresh the page to try again.",
+    "passwordChangeRequired": "Change your password to open your dashboard.",
+    "unsupportedRole": "No dashboard is available for your role."
+  },
+  "dashboard": {
+    "appName": "ARTEMIDA",
+    "noClass": "No class is assigned to this account. Tasks and deadlines will appear once you join a class.",
+    "loadError": "Could not load dashboard data. Check your connection and sign-in status.",
+    "workspace": "Your workspace",
+    "studentMenu": {
+      "stats": "Overview",
+      "notifications": "Notifications",
+      "newAssignments": "Tasks",
+      "upcomingDeadlines": "Calendar",
+      "unreadMessages": "Chats",
+      "profile": "My profile",
+      "myClass": "My class",
+      "classLabel": "Class {name}",
+      "missingClass": "Class information is unavailable for this session."
+    },
+    "close": "Close",
+    "todayHeading": "One thing to wrap up today",
+    "dueBy": "Submit by",
+    "openAssignment": "Open assignment",
+    "roles": {
+      "STUDENT": "Student",
+      "TEACHER": "Teacher",
+      "ADMIN": "Administrator"
+    },
+    "subtitle": "A little focus today. A little closer to your goals.",
+    "navigationLabel": "Dashboard navigation",
+    "studentTitle": "Student dashboard",
+    "studentGreeting": "Good morning, {name}",
+    "teacherTitle": "Teacher dashboard",
+    "adminTitle": "Admin dashboard",
+    "recoveryRequests": {
+      "title": "Account recovery requests",
+      "loading": "Loading recovery requests…",
+      "error": "Could not load recovery requests.",
+      "empty": "No pending recovery requests."
+    },
+    "adminNotifications": {
+      "eventEntry": "{action} · {actor} · {date}",
+      "unknownActor": "Unknown user",
+      "actions": {
+        "CREATE": "Created",
+        "UPDATE": "Updated",
+        "DELETE": "Deleted"
+      },
+      "otherAction": "Event ({code})",
+      "title": "Admin notifications",
+      "loading": "Loading admin notifications…",
+      "error": "Could not load admin notifications.",
+      "empty": "No admin notifications."
+    },
+    "submissionsToReview": {
+      "title": "Submissions to review",
+      "loading": "Loading submissions…",
+      "error": "Could not load submissions.",
+      "empty": "All submissions have been reviewed."
+    },
+    "statCaptions": {
+      "newAssignments": "Ready to explore",
+      "unreadMessages": "Stay in the loop",
+      "dueThisWeek": "You've got this"
+    },
+    "dueToday": "Due today",
+    "stats": {
+      "title": "Summary",
+      "newAssignments": "New tasks",
+      "unreadMessages": "Unread messages",
+      "dueThisWeek": "Due this week"
+    },
+    "newAssignments": {
+      "title": "New tasks",
+      "loading": "Loading new assignments…",
+      "error": "Could not load new assignments.",
+      "empty": "You have no new assignments."
+    },
+    "unreadMessages": {
+      "unavailable": "Messages are currently unavailable.",
+      "title": "Recent conversations",
+      "loading": "Loading messages…",
+      "error": "Could not load messages.",
+      "empty": "You have no unread messages."
+    },
+    "notifications": {
+      "title": "Unread notifications",
+      "loading": "Loading notifications…",
+      "error": "Could not load notifications.",
+      "empty": "You have no unread notifications."
+    },
+    "upcomingDeadlines": {
+      "title": "Coming up",
+      "showAll": "Show all tasks",
+      "today": "Today",
+      "due": "Due today",
+      "todo": "To do",
+      "overdue": "Overdue",
+      "loading": "Loading deadlines…",
+      "error": "Could not load deadlines.",
+      "empty": "You have no upcoming deadlines."
+    }
+  },
+  "calendar": {
+    "dashboardPreview": "Only tasks returned by the dashboard are shown.",
+    "title": "Assignment calendar",
+    "monthNavigationLabel": "Month navigation",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "today": "Today",
+    "gridLabel": "Assignment deadlines for the selected month",
+    "loading": "Loading assignments…",
+    "error": "Could not load assignments.",
+    "forbidden": "You do not have access to the calendar.",
+    "retry": "Try again",
+    "monthListTitle": "All assignments this month",
+    "monthEmpty": "No assignments this month.",
+    "dayEmpty": "No assignments on this day.",
+    "close": "Close",
+    "open": "Open assignment",
+    "more": "more",
+    "taskWords": {
+      "one": "assignment",
+      "other": "assignments"
+    },
+    "mock": {
+      "subjects": [
+        "Maths",
+        "Polish",
+        "Physics",
+        "History",
+        "Computer science"
+      ],
+      "homework": "Homework: {subject}",
+      "instructions": "Complete the textbook exercises and submit your answers.",
+      "quiz": "Quiz on last week’s topics",
+      "report": "Report",
+      "limit": "Up to two pages.",
+      "project": "Group project",
+      "presentation": "Present your work in class.",
+      "overnight": "After-midnight assignment",
+      "midnight": "Due after midnight in Poland."
+    }
+  }
+}

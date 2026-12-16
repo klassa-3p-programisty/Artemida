@@ -1,15 +1,9 @@
-import { getTodayKey, parseDateKey, toDateKey } from "../calendarDates";
+import { calendarMessages } from "../calendar.messages";
+import { parseDateKey, toDateKey } from "../calendarDates";
 
 const MOCK_DELAY_MS = 300;
-
-// [title, subject, teacher]
-const HOMEWORK = [
-  ["Short quiz", "Mathematics", "Marian Nowak"],
-  ["Cell structure test", "Biology", "Anna Kowalska"],
-  ["Essay: causes of the war", "History", "Ewa Maj"],
-  ["Lab report", "Physics", "Piotr Zieliński"],
-  ["Reading journal", "English", "Tomasz Lis"],
-];
+const { mock } = calendarMessages;
+const SUBJECTS = mock.subjects;
 
 function* iterateKeys(from, to) {
   const start = parseDateKey(from);
@@ -39,8 +33,8 @@ export async function getMockAssignments({ from, to }) {
       const [title, subjectName, teacherName] = HOMEWORK[day % HOMEWORK.length];
       items.push({
         id: base + 1,
-        title,
-        description: "Complete the tasks from the textbook and upload your solution.",
+        title: mock.homework.replace("{subject}", subject),
+        description: mock.instructions,
         deadline: `${key}T20:59:00Z`,
         subjectName,
         teacherName,
@@ -54,30 +48,24 @@ export async function getMockAssignments({ from, to }) {
       items.push(
         {
           id: base + 2,
-          title: "Vocabulary quiz",
+          title: mock.quiz,
           description: null,
           deadline: `${key}T09:00:00Z`,
-          subjectName: "English",
-          teacherName: "Tomasz Lis",
-          isSubmitted: false,
+          subjectName: SUBJECTS[0],
         },
         {
           id: base + 3,
-          title: "Short presentation",
-          description: "Maximum five slides.",
+          title: mock.report,
+          description: mock.limit,
           deadline: `${key}T12:30:00Z`,
-          subjectName: "History",
-          teacherName: "Ewa Maj",
-          isSubmitted: false,
+          subjectName: SUBJECTS[3],
         },
         {
           id: base + 4,
-          title: "Group project",
-          description: "Present your results in class.",
+          title: mock.project,
+          description: mock.presentation,
           deadline: `${key}T18:00:00Z`,
-          subjectName: "Computer Science",
-          teacherName: "Piotr Zieliński",
-          isSubmitted: false,
+          subjectName: SUBJECTS[4],
         },
       );
     }
@@ -86,27 +74,10 @@ export async function getMockAssignments({ from, to }) {
     if (day % 11 === 0) {
       items.push({
         id: base + 5,
-        title: "Late deadline",
-        description: "Due after midnight Polish time.",
+        title: mock.overnight,
+        description: mock.midnight,
         deadline: `${key}T23:30:00Z`,
-        subjectName: "Physics",
-        teacherName: "Piotr Zieliński",
-        isSubmitted: false,
-      });
-    }
-
-    // Always one assignment due today, to see the "Due today" card.
-    if (key === todayKey) {
-      items.push({
-        id: base + 6,
-        title: "Quadratic equations — worksheet 4",
-        description:
-          "Solve all ten equations and show your steps. Attach a clear scan or photo of your work.",
-        deadline: `${key}T15:00:00Z`,
-        subjectName: "Mathematics",
-        teacherName: "Marian Nowak",
-        isSubmitted: false,
-        attachments: [{ id: 1, name: "Worksheet_4_quadratics.pdf", sizeBytes: 348160, url: null }],
+        subjectName: SUBJECTS[2],
       });
     }
   }

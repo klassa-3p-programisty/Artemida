@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#36342a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-  <path transform="matrix(1 0 0 1 5 3)" d="M 2 0 L 12 0 C 13.1046 0 14 0.8954 14 2 L 14 16 C 14 17.1046 13.1046 18 12 18 L 2 18 C 0.8954 18 0 17.1046 0 16 L 0 2 C 0 0.8954 0.8954 0 2 0 Z"/>
-  <path transform="matrix(1 0 0 1 9 3)" d="M 0 0 L 0 2 L 6 2 L 6 0"/>
-  <path transform="matrix(1 0 0 1 9 11)" d="M 0 2 L 2 4 L 6 0"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<path id="Vector" d="M7 3H17C18.1046 3 19 3.89543 19 5V19C19 20.1046 18.1046 21 17 21H7C5.89543 21 5 20.1046 5 19V5C5 3.89543 5.89543 3 7 3Z" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke="#353D25"/>
+<path id="Vector_2" d="M9 3V5H15V3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke="#353D25"/>
+<path id="Vector_3" d="M9 13L11 15L15 11" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke="#353D25"/>
+</g>
 </svg>

@@ -21,12 +21,8 @@ import CalendarGrid from "./CalendarGrid";
 import CalendarHeader from "./CalendarHeader";
 import { CalendarIcon } from "./Icons";
 
-const MONTH_SCOPE = "month";
-
-// Both props are optional:
-//   getAssignmentHref(assignment) - task page route, once it exists;
-//   onUploadWork(file)           - submit handler, once the submissions API exists.
-export default function CalendarPage({ getAssignmentHref, onUploadWork }) {
+// getAssignmentHref(assignment) is optional: pass it once the task page route exists.
+export default function CalendarPage({ getAssignmentHref, dashboardTasks }) {
   const [todayKey] = useState(getTodayKey);
   const [month, setMonth] = useState(() => getMonthFromKey(todayKey));
   // Assignment picked by the user; until then the card shows today's first one.
@@ -38,8 +34,12 @@ export default function CalendarPage({ getAssignmentHref, onUploadWork }) {
 
   const cells = useMemo(() => buildMonthGrid(month), [month]);
   const { from, to } = getGridRange(cells);
-  const { data, isPending, isError, error, isPlaceholderData, refetch } =
-    useCalendarAssignments({ from, to });
+  // The dashboard already has the available assignments for this student.
+  const query = useCalendarAssignments({ from, to, enabled: !dashboardTasks });
+  const { isPlaceholderData, error, refetch } = query;
+  const isPending = !dashboardTasks && query.isPending;
+  const isError = !dashboardTasks && query.isError;
+  const data = dashboardTasks ?? query.data;
 
   const assignmentsByDay = useMemo(() => groupByDateKey(data ?? []), [data]);
   const monthAssignments = useMemo(
@@ -111,50 +111,22 @@ export default function CalendarPage({ getAssignmentHref, onUploadWork }) {
   }
 
   return (
-    <main className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
-          <h1 className={styles.title}>{t.title}</h1>
-          <p className={styles.subtitle}>{t.subtitle}</p>
-        </div>
-        <p className={styles.todayDate}>
-          <CalendarIcon />
-          <time dateTime={todayKey}>{formatDayTitle(todayKey)}</time>
-        </p>
-      </header>
-
-      <div className={styles.layout}>
-        <section className={styles.card} aria-busy={isPlaceholderData}>
-          <CalendarHeader
-            title={formatMonthTitle(month)}
-            isListOpen={listScope === MONTH_SCOPE}
-            onPrevious={() => showMonth(shiftMonth(month, -1))}
-            onNext={() => showMonth(shiftMonth(month, 1))}
-            onToday={goToToday}
-            onToggleList={() => setListScope((scope) => (scope === MONTH_SCOPE ? null : MONTH_SCOPE))}
-          />
-          {body}
-        </section>
-
-        <AssignmentPanel
-          assignment={selected}
-          todayKey={todayKey}
-          list={list}
-          listTitle={listTitle}
-          onSelect={selectAssignment}
-          onOpen={setOpened}
-        />
-      </div>
-
-      {opened && (
-        <AssignmentModal
-          assignment={opened}
-          todayKey={todayKey}
-          href={getAssignmentHref?.(opened)}
-          onUploadWork={onUploadWork}
-          onClose={() => setOpened(null)}
-        />
-      )}
+    <main className={styles.page} aria-busy={isPlaceholderData}>
+      <h1 className={styles.title}>{t.title}</h1>
+      {dashboardTasks && <p>{t.dashboardPreview}</p>}
+      <CalendarHeader
+        title={formatMonthTitle(month)}
+        onPrevious={() => showMonth(shiftMonth(month, -1))}
+        onNext={() => showMonth(shiftMonth(month, 1))}
+        onToday={() => showMonth(getMonthFromKey(getTodayKey()))}
+      />
+      {content}
+      <DayAssignmentsDialog
+        dateKey={selectedKey}
+        assignments={selectedKey ? (assignmentsByDay[selectedKey] ?? []) : []}
+        onClose={() => setSelectedKey(null)}
+        getAssignmentHref={getAssignmentHref}
+      />
     </main>
   );
 }
