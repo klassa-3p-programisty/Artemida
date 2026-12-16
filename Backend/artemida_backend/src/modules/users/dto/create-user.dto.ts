@@ -4,20 +4,20 @@ import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateUserDto{
 
-    @ApiProperty()
+    @ApiProperty({ enum: Role, required: false, example: Role.STUDENT, description: 'Account role. Defaults to STUDENT when omitted.' })
     @IsOptional()
     @IsEnum(Role)
     role: Role
 
-    @ApiProperty()
+    @ApiProperty({ example: 'Ada', description: 'First name.' })
     @IsString()
     name: string
 
-    @ApiProperty()
+    @ApiProperty({ example: 'Lovelace', description: 'Last name.' })
     @IsString()
     surname: string
     
-    @ApiProperty()
+    @ApiProperty({ example: 3, required: false, description: 'Optional class ID. The current create endpoint accepts this field but does not assign the user to a class.' })
     @IsOptional()
     @IsNumber()
     classId?: number

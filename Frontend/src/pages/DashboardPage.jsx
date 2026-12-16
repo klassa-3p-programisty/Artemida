@@ -1,27 +1,28 @@
-import { useSession, useLogout } from "../features/auth/hooks/useAuth";
+import { useOutletContext } from "react-router";
+import { StudentDashboardContainer } from "../features/dashboard/student/components/StudentDashboardContainer";
+import { TeacherDashboardContainer } from "../features/dashboard/teacher/components/TeacherDashboardContainer";
+import { AdminDashboardContainer } from "../features/dashboard/admin/components/AdminDashboardContainer";
 
+// Render the dashboard corresponding to the authenticated user's role.
+function RoleBasedDashboard({ role, user }) {
+  switch (role) {
+    case "ADMIN":
+      return <AdminDashboardContainer />;
+
+    case "TEACHER":
+      return <TeacherDashboardContainer />;
+
+    case "STUDENT":
+      return <StudentDashboardContainer firstName={user.name} />;
+
+    default:
+      return null;
+  }
+}
+
+// Render the role-specific dashboard using the validated session.
 export default function DashboardPage() {
-  const { data: session } = useSession();
-  const logout = useLogout();
+  const { role, user } = useOutletContext();
 
-  const role = session?.role ?? session?.user?.role;
-
-  return (
-    <main>
-      <h1>Artemida</h1>
-      <p>You succesfully authorized</p>
-      <p>Your role: {role}</p>
-
-      <button
-        onClick={() => logout.mutate()}
-        disabled={logout.isPending}
-      >
-        {logout.isPending ? "Logging out..." : "Log out"}
-      </button>
-
-      {logout.isError && (
-        <p>Failed to end the session on the server. Try again.</p>
-      )}
-    </main>
-  );
+  return <RoleBasedDashboard role={role} user={user} />;
 }

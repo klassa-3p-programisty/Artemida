@@ -1,67 +1,184 @@
 import { API } from "../../../shared/api/api";
 import { env } from "../../../shared/api/env";
 
-async function readResponse(res) {
-    let body = null;
+function isBasicAuthError(res) {
+  const challenge = res.headers.get("www-authenticate");
 
+  return (
+    res.status === 401 &&
+    (challenge?.toLowerCase().startsWith("basic") ?? false)
+  );
+}
+
+async function readResponse(res, fallbackMessage) {
+  if (isBasicAuthError(res)) {
+    const error = new Error(
+      "Development proxy authentication failed"
+    );
+
+    error.status = 401;
+    error.code = "BASIC_AUTH_REQUIRED";
+
+    throw error;
+  }
+
+  let body = null;
+  const text = await res.text();
+
+  if (text.trim()) {
     try {
-        body = await res.json();
+      body = JSON.parse(text);
     } catch {
-    }
-
-    if (!res.ok) {
-        const error = new Error(
-            body?.message || `Request failed: ${res.status}`
-        );
+      if (res.ok) {
+        const error = new Error("Invalid API response format");
         error.status = res.status;
         throw error;
+      }
     }
+  }
 
-    if (body?.success === false) {
-        const error = new Error(body.message || "API request failed");
-        error.status = res.status;
-        throw error;
-    }
+  if (!res.ok || body?.success === false) {
+    const rawMessage =
+      body?.error?.message ??
+      body?.message ??
+      fallbackMessage ??
+      `Request failed: ${res.status}`;
 
-    return body?.data ?? body;
+    const message = Array.isArray(rawMessage)
+      ? rawMessage.join(", ")
+      : String(rawMessage);
+
+    const error = new Error(message);
+
+    error.status = res.status;
+    error.code = body?.error?.code ?? body?.code ?? null;
+    error.data = body;
+
+    throw error;
+  }
+
+  return body && typeof body === "object" && "data" in body
+    ? body.data
+    : body;
+}
+
+function normalizeSessionPayload(payload) {
+  if (!payload || typeof payload !== "object") {
+    throw new Error(
+      "Invalid auth response contract: empty payload"
+    );
+  }
+
+  const user = payload.user ?? (payload.id ? payload : null);
+
+  const mustChangePassword =
+    typeof payload.mustChangePassword === "boolean"
+      ? payload.mustChangePassword
+      : typeof user?.mustChangePassword === "boolean"
+        ? user.mustChangePassword
+        : null;
+
+  if (mustChangePassword === null) {
+    throw new Error(
+      "Invalid auth response contract: mustChangePassword flag is missing"
+    );
+  }
+
+  return {
+    user,
+    role: payload.role ?? user?.role ?? null,
+    mustChangePassword,
+  };
 }
 
 export const AuthApi = {
-    async me() {
-        const res = await fetch(`${env.API_URL}${API.auth.me}`, {
-            credentials: "include",
-        });
+  async me() {
+    const res = await fetch(`${env.API_URL}${API.auth.me}`, {
+      method: "GET",
+      credentials: "include",
+    });
 
-        if (res.status === 401) {
-            return null;
-        }
+    if (res.status === 401 && !isBasicAuthError(res)) {
+      return null;
+    }
 
-        return readResponse(res);
-    },
+    const payload = await readResponse(
+      res,
+      "Failed to verify session"
+    );
 
-    async login(login, password) {
-        const res = await fetch(`${env.API_URL}${API.auth.login}`, {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ login, password }),
-        });
+    return normalizeSessionPayload(payload);
+  },
 
-        return readResponse(res);
-    },
+  async login(login, password) {
+    const res = await fetch(`${env.API_URL}${API.auth.login}`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ login, password }),
+    });
 
-    async logout() {
-        const res = await fetch(`${env.API_URL}${API.auth.logout}`, {
-            method: "POST",
-            credentials: "include",
-        });
+    const payload = await readResponse(
+      res,
+      "Incorrect login or password"
+    );
 
-        if (res.status === 401) {
-            return;
-        }
+    return normalizeSessionPayload(payload);
+  },
 
-        await readResponse(res);
-    },
+  async changePassword({
+    currentPassword,
+    newPassword,
+    confirmPassword,
+  }) {
+    const res = await fetch(
+      `${env.API_URL}${API.auth.changePassword}`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          confirmPassword,
+        }),
+      }
+    );
+
+    return readResponse(res, "Failed to change password");
+  },
+
+  async changeInitialPassword(
+    currentPassword,
+    newPassword,
+    confirmPassword
+  ) {
+    return AuthApi.changePassword({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
+  },
+
+  async logout() {
+    const res = await fetch(
+      `${env.API_URL}${API.auth.logout}`,
+      {
+        method: "POST",
+        credentials: "include",
+      }
+    );
+
+    if (res.status === 401 && !isBasicAuthError(res)) {
+      return true;
+    }
+
+    await readResponse(res, "Failed to logout");
+
+    return true;
+  },
 };

@@ -1,0 +1,187 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+umask 077
+
+AUTH_DIR="/etc/nginx/auth"
+SYNC="/usr/local/sbin/artemida-access-sync"
+
+if [[ $EUID -ne 0 ]]; then
+    echo "ERROR: Run this command with sudo."
+    exit 1
+fi
+
+exec 9>/run/lock/artemida-access.lock
+flock -x 9
+
+declare -A ACCESS_GROUPS=(
+    [admin]="admins.htpasswd"
+    [tester]="testers.htpasswd"
+    [frontend]="frontend.htpasswd"
+    [backend]="backend.htpasswd"
+)
+
+fail() {
+    echo "ERROR: $*" >&2
+    exit 1
+}
+
+show_help() {
+    cat <<'EOF'
+ARTEMIDA Access Manager
+
+Usage:
+  artemida-access add <group> <username>
+  artemida-access list
+  artemida-access passwd <username>
+  artemida-access remove <username>
+  artemida-access sync
+  artemida-access help
+
+Groups:
+  admin
+  tester
+  frontend
+  backend
+EOF
+}
+
+find_user() {
+    local username="$1"
+    local group file
+
+    for group in admin tester frontend backend; do
+        file="$AUTH_DIR/${ACCESS_GROUPS[$group]}"
+
+        if cut -d: -f1 "$file" | grep -Fxq -- "$username"; then
+            printf '%s\n' "$file"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+validate_username() {
+    [[ "$1" =~ ^[a-z][a-z0-9_-]{0,47}$ ]] ||
+        fail "Invalid username."
+}
+
+update_file() {
+    local file="$1"
+    shift
+
+    local backup
+    backup=$(mktemp "$AUTH_DIR/.rollback.XXXXXX")
+    cp -p "$file" "$backup"
+
+    if "$@" && "$SYNC"; then
+        rm -f "$backup"
+    else
+        mv -f "$backup" "$file"
+        "$SYNC" || true
+        fail "Update failed. Previous group file restored."
+    fi
+}
+
+case "${1:-help}" in
+
+    add)
+        [[ $# -eq 3 ]] ||
+            fail "Usage: add <group> <username>"
+
+        group="$2"
+        name="$3"
+
+        case "$group" in
+            admin|tester|frontend|backend) ;;
+            *) fail "Unknown group: $group" ;;
+        esac
+
+        validate_username "$name"
+
+        username="$group-$name"
+        file="$AUTH_DIR/${ACCESS_GROUPS[$group]}"
+
+        if find_user "$username" >/dev/null; then
+            fail "Account already exists."
+        fi
+
+        update_file "$file" \
+            htpasswd -B "$file" "$username"
+
+        echo "Account created: $username"
+        ;;
+
+    list)
+        echo "ARTEMIDA Access Accounts"
+        echo "========================"
+
+        for group in admin tester frontend backend; do
+            echo
+            echo "[$group]"
+
+            file="$AUTH_DIR/${ACCESS_GROUPS[$group]}"
+
+            if [[ -s "$file" ]]; then
+                cut -d: -f1 "$file"
+            else
+                echo "(empty)"
+            fi
+        done
+        ;;
+
+    passwd)
+        [[ $# -eq 2 ]] ||
+            fail "Usage: passwd <username>"
+
+        username="$2"
+        validate_username "$username"
+
+        file=$(find_user "$username") ||
+            fail "Account not found."
+
+        update_file "$file" \
+            htpasswd -B "$file" "$username"
+
+        echo "Password updated: $username"
+        ;;
+
+    remove)
+        [[ $# -eq 2 ]] ||
+            fail "Usage: remove <username>"
+
+        username="$2"
+        validate_username "$username"
+
+        [[ "$username" != "biba" ]] ||
+            fail "The primary admin account is protected."
+
+        file=$(find_user "$username") ||
+            fail "Account not found."
+
+        read -rp "Remove $username? [y/N]: " confirm
+
+        if [[ "$confirm" != "y" && "$confirm" != "Y" ]]; then
+            echo "Cancelled."
+            exit 0
+        fi
+
+        update_file "$file" \
+            htpasswd -D "$file" "$username"
+
+        echo "Account removed: $username"
+        ;;
+
+    sync)
+        "$SYNC"
+        ;;
+
+    help|--help|-h)
+        show_help
+        ;;
+
+    *)
+        fail "Unknown command. Use artemida-access help."
+        ;;
+esac

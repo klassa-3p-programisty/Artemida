@@ -1,10 +1,15 @@
 import { Routes, Route, Navigate } from "react-router";
 
 import { PAGES } from "./pages";
+
 import LoginPage from "../../pages/LoginPage";
 import DashboardPage from "../../pages/DashboardPage";
 import FirstLoginPage from "../../pages/FirstLoginPage";
+import PasswordRecoveryPage from "../../pages/PasswordRecoveryPage";
+
 import ProtectedRoute from "../../features/auth/components/ProtectedRoute";
+import DashboardRoute from "./DashboardRoute";
+import DashboardLayout from "../../features/dashboard/shared/components/DashboardLayout";
 import { CalendarPage } from "../../features/calendar";
 
 export function MainRouter() {
@@ -12,19 +17,22 @@ export function MainRouter() {
     <Routes>
       <Route
         path="/"
-        element={<Navigate to={PAGES.login} replace />}
+        element={<Navigate to={PAGES.dashboard} replace />}
       />
 
+      <Route path={PAGES.login} element={<LoginPage />} />
+
       <Route
-        path={PAGES.login}
-        element={<LoginPage />}
+        path={PAGES.passwordRecovery}
+        element={<PasswordRecoveryPage />}
       />
 
       <Route element={<ProtectedRoute />}>
-        <Route
-          path={PAGES.dashboard}
-          element={<DashboardPage />}
-        />
+        <Route element={<DashboardRoute />}>
+          <Route element={<DashboardLayout />}>
+            <Route path={PAGES.dashboard} element={<DashboardPage />} />
+          </Route>
+        </Route>
 
         <Route
           path={PAGES.calendar}
@@ -36,6 +44,11 @@ export function MainRouter() {
           element={<FirstLoginPage />}
         />
       </Route>
+
+      <Route
+        path="*"
+        element={<Navigate to={PAGES.login} replace />}
+      />
     </Routes>
   );
 }

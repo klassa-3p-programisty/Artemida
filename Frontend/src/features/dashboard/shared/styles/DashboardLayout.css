@@ -1,0 +1,140 @@
+/* Group 5 desktop geometry, shared by the three role layouts. */
+.dashboard-body, .dashboard-topbar {
+  --ink: #26241a;
+  --secondary: #5c5848;
+  --muted: #736e5b;
+  --line: #e3dac4;
+  --olive: #556b2f;
+  --sage: #e5e3c6;
+  color: var(--ink);
+  font: 400 17px/20px Inter, Arial, sans-serif;
+}
+.dashboard-body *, .dashboard-topbar * { box-sizing: border-box; }
+.dashboard-body {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  min-height: calc(100vh - 72px);
+  background: #f3eee2;
+}
+.student-dashboard, .teacher-dashboard, .admin-dashboard {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 32px);
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.dashboard-body h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+  font-weight: 400;
+}
+.teacher-dashboard h1, .admin-dashboard h1, .student-dashboard-heading { margin-bottom: 28px; }
+.student-dashboard-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+.student-dashboard-heading h1 span { color: #6e8b3d; }
+.student-dashboard-heading p {
+  margin-top: 6px;
+  color: var(--secondary);
+  font-size: 19px;
+  line-height: 23px;
+}
+.student-dashboard-heading time {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--secondary);
+}
+.dashboard-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, 50% - 10px)), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.student-dashboard .dashboard-sections { grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 56rem) {
+  .student-dashboard .dashboard-sections { grid-template-columns: minmax(0, 692fr) minmax(0, 400fr); }
+}
+
+/* Keep the deadline alongside the task and subject. */
+.due-today-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 20px clamp(16px, 3vw, 24px);
+  min-height: 94px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8f3e6;
+}
+.dashboard-reminder-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: var(--sage);
+  border-radius: 50%;
+}
+.due-today-banner > div { flex: 1 1 14rem; min-width: 0; }
+.due-today-banner > div > h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font: 400 19px/23px Inter, Arial, sans-serif;
+}
+.due-today-banner h2 span {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #fbefd6;
+  color: #80580f;
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.due-today-banner > div p { margin-top: 4px; color: var(--muted); font-size: 16px; }
+.due-today-banner time { font-variant-numeric: tabular-nums; }
+.due-today-banner > button, .dashboard-dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  min-height: 48px;
+  border: 1px solid #d6ccb2;
+  border-radius: 8px;
+  background: white;
+  color: #36342a;
+  font: inherit;
+  cursor: pointer;
+}
+.due-today-banner > button { min-width: min(100%, 207px); }
+.due-today-banner > button:hover, .dashboard-dialog button:hover { background: #faf6ec; }
+.dashboard-body button:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+
+/* Use a native modal for actions without a dedicated route. */
+.dashboard-dialog {
+  width: min(30rem, 92vw);
+  max-height: 85dvh;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.dashboard-dialog::backdrop { background: rgb(38 36 26 / 35%); }
+.dashboard-dialog h2 { font-size: 22px; line-height: 26px; }
+.dashboard-dialog p { margin-top: 12px; line-height: 1.45; white-space: pre-line; }
+.dashboard-dialog form { margin-top: 20px; text-align: end; }
+@media (max-width: 52rem) {
+  .dashboard-body { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
