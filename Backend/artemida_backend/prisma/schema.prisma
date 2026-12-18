@@ -349,6 +349,7 @@ model Submission {
   updatedAt           DateTime            @updatedAt
   groupId             Int?
   group               AssignmentGroup?    @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  individualStudentId String?
   resubmissionAllowed Boolean             @default(false)
 
   deletedAt DateTime?
@@ -372,6 +373,9 @@ model SubmissionVersion {
   updatedAt   DateTime         @updatedAt
   deletedAt   DateTime?
 
+  requestId String?
+
+  @@unique([submissionId, requestId])
   @@unique([submissionId, version])
 }
 
