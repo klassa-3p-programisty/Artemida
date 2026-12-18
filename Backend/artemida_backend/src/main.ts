@@ -11,6 +11,7 @@ import { RedisStore } from 'connect-redis';
 import { isDev } from './common/helpers/helpers.js';
 import { ApiExceptionFilter } from './common/filters/api-exception.filter.js';
 import { ResponseEnvelopeInterceptor } from './common/interceptors/response-envelope.interceptor.js';
+import { proxyAwareSwaggerOptions } from './common/swagger/proxy-aware-options.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(
@@ -149,7 +150,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, options);
 
-  SwaggerModule.setup('api', app, document);
+  SwaggerModule.setup('api', app, document, proxyAwareSwaggerOptions);
 
   // Start application
 

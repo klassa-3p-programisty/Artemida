@@ -9,10 +9,12 @@ import { AdminModule } from './modules/admin/admin.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { CalendarModule } from './modules/calendar/calendar.module.js';
+import { ClassesModule } from './modules/classes/classes.module.js';
+import { SubjectsModule } from './modules/subjects/subjects.module.js';
 
 
 @Module({
-  imports: [ConfigModule.forRoot({isGlobal: true}), HealthModule, UserModule, AuthModule, DashboardModule, NotificationsModule, AdminModule, CalendarModule],
+  imports: [ConfigModule.forRoot({isGlobal: true}), HealthModule, UserModule, AuthModule, DashboardModule, NotificationsModule, AdminModule, CalendarModule, ClassesModule, SubjectsModule],
   controllers: [AppController],
   providers: [AppService],
 })
