@@ -639,3 +639,16 @@ model PasswordResetRequest {
   @@index([userId, status])
   @@index([adminId])
 }
+
+model PrivateFile {
+  id       String @id @default(uuid())
+  ownerId  Int
+  fileName String
+  fileType String
+  fileSize Int
+  content  Bytes
+  bound    Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([bound, createdAt])
+}

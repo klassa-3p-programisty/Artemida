@@ -3,6 +3,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ConfigModule } from '@nestjs/config';
 import { HealthModule } from './health/health.module.js';
+import { FilesModule } from './modules/files/files.module.js';
 import { UserModule } from './modules/users/user.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
@@ -12,7 +13,7 @@ import { CalendarModule } from './modules/calendar/calendar.module.js';
 
 
 @Module({
-  imports: [ConfigModule.forRoot({isGlobal: true}), HealthModule, UserModule, AuthModule, DashboardModule, NotificationsModule, AdminModule, CalendarModule],
+  imports: [FilesModule, ConfigModule.forRoot({isGlobal: true}), HealthModule, UserModule, AuthModule, DashboardModule, NotificationsModule, AdminModule, CalendarModule],
   controllers: [AppController],
   providers: [AppService],
 })
