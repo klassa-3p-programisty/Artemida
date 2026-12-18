@@ -1,3 +1,4 @@
+import { TasksService } from '../tasks/tasks.service.js';
 import { ForbiddenException, Injectable } from "@nestjs/common";
 import { IUser } from "../auth/types/types.js";
 import { PrismaService } from "../../prismaORM/prisma.service.js";
@@ -9,7 +10,7 @@ import { ConfigService } from "@nestjs/config";
 @Injectable()
 export class DashboardService{
     private numberOfEntity: number;
-    constructor(private readonly prisma: PrismaService, private readonly config: ConfigService){
+    constructor(private readonly tasks: TasksService, private readonly prisma: PrismaService, private readonly config: ConfigService){
         this.numberOfEntity = Number(config.getOrThrow("ENTITY_NUMBER_ON_DASHBOARD"))
     }
 
@@ -40,6 +41,7 @@ export class DashboardService{
                 return null;
             }
 
+            const visible = this.tasks.scope(await this.tasks.actor(tx, user.id, "STUDENT"));
             const newAssigments: IAssignmentShortInfo[] = []
             const notifications: IUnreadNotification[] = []
             const deadlines: IAssignmentShortInfo[] = []
@@ -47,9 +49,7 @@ export class DashboardService{
 
             const assignments = await tx.assignment.findMany({
                 where: {
-                    teacherAssignment: {
-                        classId: studentProfile.student_class.id
-                    }
+                    ...visible
                 },
                 orderBy: {
                     createdAt: 'desc'
@@ -74,9 +74,7 @@ export class DashboardService{
 
             const deadlineAssignments = await tx.assignment.findMany({
                 where: {
-                    teacherAssignment: {
-                        classId: studentProfile.student_class.id
-                    },
+                    ...visible,
                     deadline: {
                         gte: new Date()
                     }

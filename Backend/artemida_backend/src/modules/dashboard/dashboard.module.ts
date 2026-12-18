@@ -1,3 +1,4 @@
+import { TasksModule } from '../tasks/tasks.module.js';
 import { Module } from "@nestjs/common";
 import { PrismaModule } from "../../prismaORM/prisma.module.js";
 import { DashboardController } from "./dashboard.controller.js";
@@ -8,7 +9,7 @@ import { UserModule } from "../users/user.module.js";
 
 
 @Module({
-    imports: [PrismaModule, UserModule],
+    imports: [PrismaModule, UserModule, TasksModule],
     controllers: [DashboardController],
     providers: [DashboardService]
 })
