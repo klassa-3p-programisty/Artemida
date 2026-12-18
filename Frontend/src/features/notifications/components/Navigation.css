@@ -1,25 +1,6 @@
-.notification-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.notification-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    min-width: 22px;
-    height: 22px;
-
-    padding: 0 6px;
-    border-radius: 999px;
-
-    background-color: #dc2626;
-    color: #ffffff;
-
-    font-size: 12px;
-    font-weight: 700;
-
-    box-sizing: border-box;
-}
+.art-nav { display:flex; background:white; align-items:center; gap:clamp(12px,3vw,34px); padding:0 5%; border-bottom:1px solid #e6e8df; font:14px/1.5 system-ui; flex-wrap:wrap }
+.art-nav strong { color:#435528; letter-spacing:2px; margin-right:auto; font-weight:700; padding:12px 0 }
+.art-nav a { color:#576052; padding:18px 0; text-decoration:none; border-bottom:2px solid transparent }
+.art-nav a.active { color:#3f5121; border-color:currentColor }
+.art-nav b { background:#485c25; color:white; padding:2px 6px; border-radius:12px; font-size:12px }
+@media(max-width:440px){.art-nav{font-size:12px;gap:7px;padding:0 3%}.art-nav strong{letter-spacing:0}}
