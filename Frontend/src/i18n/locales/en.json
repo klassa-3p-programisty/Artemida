@@ -1,0 +1,108 @@
+{
+  "dashboardSession": {
+    "logout": "Log out",
+    "loggingOut": "Logging out…",
+    "logoutError": "Couldn't log out. Please try again.",
+    "loading": "Checking session…",
+    "signedOut": "Sign in to open the dashboard.",
+    "error": "Couldn't check your session. Refresh the page to try again.",
+    "passwordChangeRequired": "Change your password to open the dashboard.",
+    "unsupportedRole": "No dashboard is available for your role."
+  },
+  "dashboard": {
+    "appName": "ARTEMIDA",
+    "workspace": "Your workspace",
+    "studentMenu": {
+      "stats": "Overview",
+      "notifications": "Notifications",
+      "newAssignments": "Tasks",
+      "upcomingDeadlines": "Calendar",
+      "unreadMessages": "Chats",
+      "profile": "My profile",
+      "myClass": "My class",
+      "classLabel": "Class {name}",
+      "missingClass": "No class data in the current session."
+    },
+    "close": "Close",
+    "todayHeading": "Task for today",
+    "dueBy": "Due by",
+    "openAssignment": "Open assignment",
+    "roles": {
+      "STUDENT": "Student",
+      "TEACHER": "Teacher",
+      "ADMIN": "Administrator"
+    },
+    "subtitle": "Every day brings you closer to your goal.",
+    "navigationLabel": "Dashboard navigation",
+    "studentTitle": "Student dashboard",
+    "studentGreeting": "Hello, {name}!",
+    "teacherTitle": "Teacher dashboard",
+    "adminTitle": "Administrator dashboard",
+    "calendar": {
+      "title": "Calendar"
+    },
+    "recoveryRequests": {
+      "title": "Access recovery requests",
+      "loading": "Loading access recovery requests…",
+      "error": "Couldn't load access recovery requests.",
+      "empty": "No pending access recovery requests."
+    },
+    "adminNotifications": {
+      "eventEntry": "{action} · {actor} · {date}",
+      "unknownActor": "Actor unknown",
+      "actions": {
+        "CREATE": "Created",
+        "UPDATE": "Updated",
+        "DELETE": "Deleted"
+      },
+      "otherAction": "Event ({code})",
+      "title": "Administrator notifications",
+      "loading": "Loading administrator notifications…",
+      "error": "Couldn't load administrator notifications.",
+      "empty": "No administrator notifications."
+    },
+    "submissionsToReview": {
+      "title": "Submissions to review",
+      "loading": "Loading submissions to review…",
+      "error": "Couldn't load submissions to review.",
+      "empty": "All submitted work has been reviewed."
+    },
+    "statCaptions": {
+      "newAssignments": "Recently added",
+      "unreadMessages": "In your inbox",
+      "dueThisWeek": "Due this week"
+    },
+    "dueToday": "Due today",
+    "stats": {
+      "title": "Summary",
+      "newAssignments": "New assignments",
+      "unreadMessages": "New messages",
+      "dueThisWeek": "Deadlines this week"
+    },
+    "newAssignments": {
+      "title": "New assignments",
+      "loading": "Loading new assignments…",
+      "error": "Couldn't load new assignments.",
+      "empty": "You have no new assignments."
+    },
+    "unreadMessages": {
+      "unavailable": "Message data is unavailable.",
+      "title": "Unread messages",
+      "loading": "Loading messages…",
+      "error": "Couldn't load messages.",
+      "empty": "All messages have been read."
+    },
+    "notifications": {
+      "title": "Unread notifications",
+      "loading": "Loading notifications…",
+      "error": "Couldn't load notifications.",
+      "empty": "You have no unread notifications."
+    },
+    "upcomingDeadlines": {
+      "title": "Upcoming deadlines",
+      "loading": "Loading deadlines…",
+      "error": "Couldn't load deadlines.",
+      "empty": "You have no upcoming deadlines."
+    }
+  }
+}

@@ -1,4 +1,6 @@
-import pl from './locales/pl.json'
+import en from './locales/en.json'
 
-export const messages = pl
-export const locale = 'pl-PL'
+// The interface is in English (like the calendar). The Polish dictionary stays
+// in ./locales/pl.json: switch the import to use it again.
+export const messages = en
+export const locale = 'en-US'

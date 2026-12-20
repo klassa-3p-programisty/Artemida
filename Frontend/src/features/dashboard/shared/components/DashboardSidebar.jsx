@@ -1,32 +1,37 @@
 import classIcon from '../icons/class.svg'
 import { DashboardDialog } from './DashboardDialog'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import overview from '../icons/overview.svg'
 import calendar from '../icons/calendar.svg'
 import chat from '../icons/chat.svg'
 import tasks from '../icons/tasks.svg'
 import bell from '../icons/notifications.svg'
 import profile from '../icons/profile.svg'
+import { PAGES } from '../../../../app/routes/pages'
 import { messages } from '../../../../i18n'
 import '../styles/DashboardSidebar.css'
 
-// Each target matches an existing heading ID in the corresponding dashboard.
+// `target` is a heading ID on the dashboard page (an anchor); `to` is a page of
+// its own. Each target matches an existing heading ID in the corresponding dashboard.
 const sectionsByRole = {
   STUDENT: [
     { target: 'dashboard-stats-title', labelKey: 'stats' },
     { target: 'dashboard-notifications-title', labelKey: 'notifications' },
     { target: 'new-assignments-title', labelKey: 'newAssignments' },
-    { target: 'upcoming-deadlines-title', labelKey: 'upcomingDeadlines' },
+    // The student menu calls this item "Calendar": it opens the calendar page.
+    { to: PAGES.calendar, labelKey: 'upcomingDeadlines' },
     { target: 'unread-messages-title', labelKey: 'unreadMessages' },
   ],
   TEACHER: [
     { target: 'submissions-to-review-title', labelKey: 'submissionsToReview' },
     { target: 'unread-messages-title', labelKey: 'unreadMessages' },
     { target: 'dashboard-notifications-title', labelKey: 'notifications' },
+    { to: PAGES.calendar, labelKey: 'calendar' },
   ],
   ADMIN: [
     { target: 'recovery-requests-title', labelKey: 'recoveryRequests' },
     { target: 'dashboard-notifications-title', labelKey: 'adminNotifications' },
+    { to: PAGES.calendar, labelKey: 'calendar' },
   ],
 }
 
@@ -34,6 +39,7 @@ const sectionsByRole = {
 const icons = {
   stats: overview,
   upcomingDeadlines: calendar,
+  calendar,
   unreadMessages: chat,
   newAssignments: tasks,
   submissionsToReview: tasks,
@@ -46,27 +52,56 @@ export function DashboardSidebar({ role, user }) {
   const labels = messages.dashboard
   const sections = sectionsByRole[role]
 
-  const { hash } = useLocation()
+  const { pathname, hash } = useLocation()
   if (!sections) return null
 
   const student = role === 'STUDENT'
   const menu = labels.studentMenu
   const className = user?.className?.trim()
   const classLabel = className ? menu.classLabel.replace('{name}', () => className) : menu.myClass
+  const onDashboard = pathname === PAGES.dashboard
   const current = hash.slice(1) || sections[0].target
 
   return (
     <nav className="dashboard-sidebar" aria-label={labels.navigationLabel}>
       <p className="dashboard-workspace">{labels.workspace}</p>
       <ul>
-        {sections.map(({ target, labelKey }) => (
-          <li key={target}>
-            <a href={`#${target}`} aria-current={current === target ? 'location' : undefined}>
+        {sections.map(({ target, to, labelKey }) => {
+          const content = (
+            <>
               <img src={icons[labelKey]} width="24" height="24" alt="" />
               {student ? menu[labelKey] : labels[labelKey].title}
-            </a>
-          </li>
-        ))}
+            </>
+          )
+
+          // A separate page, e.g. the calendar.
+          if (to) {
+            return (
+              <li key={to}>
+                <Link to={to} aria-current={pathname === to ? 'page' : undefined}>
+                  {content}
+                </Link>
+              </li>
+            )
+          }
+
+          // On another page the anchors lead back to the dashboard section.
+          if (!onDashboard) {
+            return (
+              <li key={target}>
+                <Link to={{ pathname: PAGES.dashboard, hash: `#${target}` }}>{content}</Link>
+              </li>
+            )
+          }
+
+          return (
+            <li key={target}>
+              <a href={`#${target}`} aria-current={current === target ? 'location' : undefined}>
+                {content}
+              </a>
+            </li>
+          )
+        })}
         {student && (
           <li>
             <DashboardDialog
