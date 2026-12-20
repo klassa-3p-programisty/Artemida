@@ -31,13 +31,9 @@ export function MainRouter() {
         <Route element={<DashboardRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path={PAGES.dashboard} element={<DashboardPage />} />
+            <Route path={PAGES.calendar} element={<CalendarPage />} />
           </Route>
         </Route>
-
-        <Route
-          path={PAGES.calendar}
-          element={<CalendarPage />}
-        />
 
         <Route
           path={PAGES.firstLogin}

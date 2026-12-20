@@ -97,6 +97,9 @@
       "loading": "Ładowanie terminów…",
       "error": "Nie udało się wczytać terminów.",
       "empty": "Nie masz nadchodzących terminów."
+    },
+    "calendar": {
+      "title": "Kalendarz"
     }
   }
 }

@@ -9,7 +9,13 @@
   color: var(--ink);
   font: 400 17px/20px Inter, Arial, sans-serif;
 }
-.dashboard-body *, .dashboard-topbar * { box-sizing: border-box; }
+/* Scoped to the shell and the dashboards: pages with their own CSS (the
+   calendar) keep the box model they were written for. */
+.dashboard-topbar, .dashboard-topbar *,
+.dashboard-sidebar, .dashboard-sidebar *,
+.student-dashboard, .student-dashboard *,
+.teacher-dashboard, .teacher-dashboard *,
+.admin-dashboard, .admin-dashboard * { box-sizing: border-box; }
 .dashboard-body {
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
@@ -137,4 +143,12 @@
 .dashboard-dialog form { margin-top: 20px; text-align: end; }
 @media (max-width: 52rem) {
   .dashboard-body { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
+
+/* A page with its own layout (the calendar) takes the whole content column:
+   it stretches to the full height next to the sidebar instead of adding its own
+   100vh, and it does not inherit the dashboard's 17px/20px text. */
+.dashboard-body > main:not(.student-dashboard, .teacher-dashboard, .admin-dashboard) {
+  min-height: 0;
+  font: 400 1rem/normal Inter, Arial, sans-serif;
 }
