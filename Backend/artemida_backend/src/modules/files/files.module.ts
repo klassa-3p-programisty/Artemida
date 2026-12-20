@@ -5,10 +5,11 @@ import { PrismaModule } from '../../prismaORM/prisma.module.js';
 import { FilesController } from './files.controller.js';
 import { FilesService } from './files.service.js';
 import { PostgresStorage } from './postgres.storage.js';
+import { SftpStorage } from './sftp.storage.js';
 @Module({
   imports: [AuthModule, UserModule, PrismaModule],
   controllers: [FilesController],
-  providers: [FilesService, PostgresStorage],
+  providers: [FilesService, PostgresStorage, SftpStorage],
   exports: [FilesService],
 })
 export class FilesModule {}

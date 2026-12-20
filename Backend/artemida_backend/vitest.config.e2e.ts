@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     globals: true,
+    env: { FILE_STORAGE: 'postgres' },
     root: './',
     include: ['**/*.e2e-spec.ts'],
   },

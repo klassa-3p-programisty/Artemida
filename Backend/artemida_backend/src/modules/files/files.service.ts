@@ -5,7 +5,10 @@ import {
   Logger,
   NotFoundException,
   UnauthorizedException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { SftpStorage, digest } from './sftp.storage.js';
 import { Prisma, Role } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prismaORM/prisma.service.js';
 import { PostgresStorage, metadata } from './postgres.storage.js';
@@ -18,6 +21,7 @@ export class FilesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: PostgresStorage,
+    private readonly sftp: SftpStorage,
   ) {}
   onModuleInit() {
     this.timer = setInterval(
@@ -31,10 +35,51 @@ export class FilesService {
   onModuleDestroy() {
     clearInterval(this.timer);
   }
-  cleanup() {
-    return this.prisma.privateFile.deleteMany({
-      where: { bound: false, createdAt: { lte: new Date(Date.now() - ttl) } },
-    });
+  private sweeping = false;
+  async cleanup() {
+    if (this.sweeping) return;
+    this.sweeping = true;
+    try {
+      const expired = { lte: new Date(Date.now() - ttl) };
+      await this.prisma.privateFile.deleteMany({
+        where: { bound: false, sftpState: null, createdAt: expired },
+      });
+      if (!this.sftp.enabled) return;
+      await this.prisma.privateFile.updateMany({
+        where: {
+          bound: false,
+          OR: [
+            { sftpState: 'READY', createdAt: expired },
+            {
+              sftpState: 'STAGING',
+              createdAt: { lte: new Date(Date.now() - 3600000) },
+            },
+          ],
+        },
+        data: { sftpState: 'DELETING' },
+      });
+      const pending = await this.prisma.privateFile.findMany({
+        where: { sftpState: 'DELETING', bound: false },
+        select: { id: true },
+        orderBy: { createdAt: 'asc' },
+        take: 100,
+      });
+      for (const { id } of pending) await this.purge(id);
+    } finally {
+      this.sweeping = false;
+    }
+  }
+  private async purge(id: string) {
+    try {
+      await this.sftp.remove(id);
+      await this.prisma.privateFile.deleteMany({
+        where: { id, bound: false, sftpState: 'DELETING' },
+      });
+      return true;
+    } catch {
+      Logger.warn('Remote cleanup deferred for ' + id, 'FilesService');
+      return false;
+    }
   }
   private async actor(db: Db, id: number) {
     const user = await db.user.findFirst({
@@ -77,46 +122,87 @@ export class FilesService {
       },
     };
   }
+  private async authorizeUpload(db: Db, userId: number, assignmentId?: number) {
+    const actor = await this.actor(db, userId);
+    if (assignmentId !== undefined) {
+      if (actor.role !== 'TEACHER') throw new ForbiddenException();
+      const task = await db.assignment.findFirst({
+        where: {
+          id: assignmentId,
+          AND: [this.scope(actor)],
+          status: { in: ['DRAFT', 'PUBLISHED'] },
+          deadline: { gt: new Date() },
+        },
+        select: { id: true },
+      });
+      if (!task) throw new NotFoundException();
+    }
+  }
   async upload(userId: number, batch: Upload[], assignmentId?: number) {
     if (!batch?.length) throw new BadRequestException('Files required');
+    await this.authorizeUpload(this.prisma, userId, assignmentId);
     const validated = await Promise.all(batch.map(validateFile));
-    return this.prisma.$transaction(async (db) => {
-      const actor = await this.actor(db, userId);
-      if (assignmentId !== undefined) {
-        if (actor.role !== 'TEACHER') throw new ForbiddenException();
-        const task = await db.assignment.findFirst({
+    const staged = this.sftp.enabled
+      ? validated.map(({ content, ...fields }) => ({
+          ...fields,
+          id: randomUUID(),
+          ownerId: userId,
+          sha256: digest(content),
+          sftpState: 'STAGING' as const,
+        }))
+      : [];
+    if (staged.length)
+      await this.prisma.privateFile.createMany({ data: staged });
+    try {
+      const deadline = Date.now() + 1800000;
+      for (const [i, row] of staged.entries()) {
+        if (Date.now() >= deadline) throw new ServiceUnavailableException();
+        await this.sftp.write(row.id, validated[i].content, row.sha256);
+      }
+      return await this.prisma.$transaction(async (db) => {
+        await this.authorizeUpload(db, userId, assignmentId);
+        const result = [];
+        const bound = assignmentId !== undefined;
+        for (const [i, data] of validated.entries()) {
+          const row = staged[i];
+          const file = row
+            ? await db.privateFile.update({
+                where: { id: row.id, sftpState: 'STAGING', bound: false },
+                data: { sftpState: 'READY', bound, createdAt: new Date() },
+                select: metadata,
+              })
+            : await this.storage.save(db, { ...data, ownerId: userId, bound });
+          if (assignmentId !== undefined) {
+            const { id, ...fields } = file;
+            await db.assignmentAttachment.create({
+              data: {
+                ...fields,
+                assignmentId,
+                storageKey: id,
+                fileUrl: '/api/files/' + id + '/download',
+              },
+            });
+          }
+          result.push(file);
+        }
+        return result;
+      });
+    } catch (error) {
+      // Only claim rows still in staging. A lost commit response must never delete published files.
+      if (staged.length) {
+        const failed = await this.prisma.privateFile.updateManyAndReturn({
           where: {
-            id: assignmentId,
-            AND: [this.scope(actor)],
-            status: { in: ['DRAFT', 'PUBLISHED'] },
-            deadline: { gt: new Date() },
+            id: { in: staged.map((row) => row.id) },
+            sftpState: 'STAGING',
+            bound: false,
           },
+          data: { sftpState: 'DELETING' },
           select: { id: true },
         });
-        if (!task) throw new NotFoundException();
+        for (const row of failed) if (!(await this.purge(row.id))) break;
       }
-      const result = [];
-      for (const data of validated) {
-        const file = await this.storage.save(db, {
-          ...data,
-          ownerId: userId,
-          bound: assignmentId !== undefined,
-        });
-        if (assignmentId !== undefined) {
-          const { id, ...fields } = file;
-          await db.assignmentAttachment.create({
-            data: {
-              ...fields,
-              assignmentId,
-              storageKey: id,
-              fileUrl: '/api/files/' + id + '/download',
-            },
-          });
-        }
-        result.push(file);
-      }
-      return result;
-    });
+      throw error;
+    }
   }
   async bindSubmission(
     db: Db,
@@ -130,6 +216,7 @@ export class FilesService {
         where: {
           id,
           ownerId: userId,
+          OR: [{ sftpState: null }, { sftpState: 'READY' }],
           bound: false,
           createdAt: { gt: new Date(Date.now() - ttl) },
         },
@@ -153,15 +240,23 @@ export class FilesService {
       });
     }
   }
-  download(userId: number, id: string) {
-    return this.prisma.$transaction(
+  async download(userId: number, id: string) {
+    const file = await this.prisma.$transaction(
       async (db) => {
         const user = await this.actor(db, userId);
         const file = await db.privateFile.findUnique({
           where: { id },
-          select: { ...metadata, bound: true, ownerId: true, createdAt: true },
+          select: {
+            ...metadata,
+            sftpState: true,
+            sha256: true,
+            bound: true,
+            ownerId: true,
+            createdAt: true,
+          },
         });
-        if (!file) throw new NotFoundException();
+        if (!file || (file.sftpState !== null && file.sftpState !== 'READY'))
+          throw new NotFoundException();
         if (!file.bound) {
           if (file.ownerId !== userId || +file.createdAt <= Date.now() - ttl)
             throw new NotFoundException();
@@ -198,9 +293,14 @@ export class FilesService {
             }));
           if (!linked) throw new NotFoundException();
         }
-        return { ...file, ...(await this.storage.read(db, id)) };
+        return file;
       },
       { isolationLevel: 'RepeatableRead' },
     );
+    const content = file.sha256
+      ? await this.sftp.read(id, file.fileSize, file.sha256)
+      : (await this.storage.read(this.prisma, id)).content;
+    if (!content) throw new NotFoundException();
+    return { ...file, content };
   }
 }

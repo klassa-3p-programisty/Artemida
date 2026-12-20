@@ -103,6 +103,7 @@ function failure(status: number, description: string, code = 'HTTP_' + status) {
   failure(401, 'Unauthorized', 'AUTHENTICATION_ERROR'),
   failure(403, 'Forbidden', 'AUTHORIZATION_ERROR'),
   failure(404, 'Not found'),
+  failure(503, 'Internal server error', 'INTERNAL_SERVER_ERROR'),
   failure(500, 'Internal server error', 'INTERNAL_SERVER_ERROR'),
 )
 export class FilesController {

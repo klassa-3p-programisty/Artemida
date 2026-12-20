@@ -640,15 +640,24 @@ model PasswordResetRequest {
   @@index([adminId])
 }
 
+enum SftpState {
+  STAGING
+  READY
+  DELETING
+}
+
 model PrivateFile {
   id       String @id @default(uuid())
   ownerId  Int
   fileName String
   fileType String
   fileSize Int
-  content  Bytes
+  content  Bytes?
+  sftpState SftpState?
+  sha256   String?
   bound    Boolean @default(false)
   createdAt DateTime @default(now())
 
   @@index([bound, createdAt])
+  @@index([sftpState, createdAt])
 }
