@@ -2,10 +2,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { calendarMessages as t } from "../calendar.messages";
-import { formatDueLabel, formatPanelDay, getAssignmentTone } from "../calendarDates";
+import { formatDueLabel, getAssignmentTone } from "../calendarDates";
 import styles from "../Calendar.module.css";
 import { ArrowRightIcon, ClockIcon, CloseIcon, DownloadIcon, UploadIcon } from "./Icons";
 import { TONE_CLASS } from "./toneClass";
+
 
 const ACCEPTED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 const MAX_FILE_MB = 10; // assumption until the backend defines the limit
