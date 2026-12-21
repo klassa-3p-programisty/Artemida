@@ -1,3 +1,4 @@
+import TaskDetailsPage from "../../features/task-details/TaskDetailsPage"
 import { Routes, Route, Navigate } from "react-router";
 
 import { PAGES } from "./pages";
@@ -28,6 +29,7 @@ export function MainRouter() {
       />
 
       <Route element={<ProtectedRoute />}>
+        <Route path="/tasks/:taskId" element={<TaskDetailsPage />} />
         <Route element={<DashboardRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path={PAGES.dashboard} element={<DashboardPage />} />
